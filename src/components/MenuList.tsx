@@ -17,7 +17,7 @@ export default function MenuList({
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-row overflow-x-auto gap-2 scrollbar-width:none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <button
           onClick={() => setActive(null)}
           className={`rounded-full border px-4 py-1 text-sm ${active === null ? "bg-black text-white" : ""}`}

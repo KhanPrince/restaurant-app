@@ -2,21 +2,72 @@
 const shimmer =
   "before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_2s_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/60 before:to-transparent";
 
+// starting restaurant skeltons
+export function MenuListItemSkelton() {
+  return (
+    <div className="w-[13vw] md:w-[5vw] h-7 rounded-full  bg-slate-400  border px-0 py-1"></div>
+  );
+}
+export function MenuListSkelton() {
+  return (
+    <>
+      <div
+        className={`${shimmer} rounded-full sm:w-[55vw] md:w-[30vw] mt-6 mb-6 flex flex-row gap-2  bg-slate-200 `}
+      >
+        <MenuListItemSkelton />
+        <MenuListItemSkelton />
+        <MenuListItemSkelton />
+        <MenuListItemSkelton />
+        <MenuListItemSkelton />
+        <MenuListItemSkelton />
+      </div>
+    </>
+  );
+}
 export function CardSkeleton() {
   return (
     <div
-      className={`${shimmer} relative overflow-hidden rounded-xl bg-gray-100 p-2 shadow-sm`}
+      className={`${shimmer} relative overflow-hidden aspect-auto rounded-xl bg-gray-100 shadow-sm`}
     >
-      <div className="flex p-4">
-        <div className="h-5 w-5 rounded-md bg-gray-200" />
-        <div className="ml-2 h-6 w-16 rounded-md bg-gray-200 text-sm font-medium" />
-      </div>
-      <div className="flex items-center justify-center truncate rounded-xl bg-white px-4 py-8">
-        <div className="h-7 w-20 rounded-md bg-gray-200" />
+      <div className="w-full aspect-4/3 bg-slate-400 rounded-t-xl"></div>
+      <div className="pb-4">
+        <div className="flex  justify-between truncate rounded-xl bg-white px-2 pt-4">
+          <div className="h-4 w-26 rounded-md bg-gray-200" />
+          <div className="h-4 w-16 rounded-md bg-gray-200" />
+        </div>
+        <div className="flex h-4 justify-between truncate rounded-xl bg-white px-2 py-1">
+          <div className="h-4 w-36 rounded-md bg-gray-200" />
+          <div className="h-4 w-20 rounded-md bg-gray-200" />
+        </div>
+        <div className="flex h-4 justify-items-start truncate rounded-xl bg-white px-2 py-1">
+          <div className="h-4 w-20 rounded-md bg-gray-200" />
+        </div>
       </div>
     </div>
   );
 }
+
+export default function DashboardSkeleton() {
+  return (
+    <>
+      <div
+        className={`${shimmer} relative mb-4 h-6 md:h-7 w-25 md:w-30 overflow-hidden rounded-md bg-slate-200`}
+      />
+      <div>
+        <MenuListSkelton />
+      </div>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <CardSkeleton />
+        <CardSkeleton />
+        <CardSkeleton />
+        <CardSkeleton />
+        <CardSkeleton />
+        <CardSkeleton />
+      </div>
+    </>
+  );
+}
+//end restaurant skeltons
 
 export function CardsSkeleton() {
   return (
@@ -79,26 +130,6 @@ export function LatestInvoicesSkeleton() {
         </div>
       </div>
     </div>
-  );
-}
-
-export default function DashboardSkeleton() {
-  return (
-    <>
-      <div
-        className={`${shimmer} relative mb-4 h-8 w-36 overflow-hidden rounded-md bg-gray-100`}
-      />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <CardSkeleton />
-        <CardSkeleton />
-        <CardSkeleton />
-        <CardSkeleton />
-      </div>
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-4 lg:grid-cols-8">
-        <RevenueChartSkeleton />
-        <LatestInvoicesSkeleton />
-      </div>
-    </>
   );
 }
 

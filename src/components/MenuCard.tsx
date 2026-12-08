@@ -12,8 +12,9 @@ export default function MenuCard({ item }: { item: MenuItem }) {
 
   return (
     <div
-      className={`rounded-xl border border-slate-800 bg-white shadow-sm overflow-hidden ${!item.is_available ? "opacity-60" : ""}`}
+      className={`rounded-xl aspect-auto border border-slate-800 bg-white shadow-sm overflow-hidden ${!item.is_available ? "opacity-60" : ""}`}
     >
+      {/* image , available, discount% */}
       <div className="relative h-60    bg-gray-100 overflow-hidden  border-2 border-slate-600 rounded-t-xl">
         {item.image_url && (
           <Image
@@ -52,11 +53,11 @@ export default function MenuCard({ item }: { item: MenuItem }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 text-sm">
-          <span className="text-sm text-slate-500">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="text-xs text-slate-500">
             {item.ingredients.join(", ")}
           </span>
-          <div>
+          <div className="inline-flex items-center gap-1 whitespace-nowrap">
             <span className="text-yellow-500">★ {item.rating_avg}</span>
             <span className="text-gray-400">({item.rating_count})</span>
           </div>
