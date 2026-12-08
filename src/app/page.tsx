@@ -1,6 +1,23 @@
-import { supabase } from "@/src/lib/supabase";
+import { ArrowRightIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
+import styles from "@/src/components/home.module.css";
+import Image from "next/image";
+import { roboto } from "../components/fonts";
 
-export default async function Home() {
-  const { data, error } = await supabase.from("test_items").select("*");
-  return <pre>{JSON.stringify(data ?? error, null, 2)}</pre>;
+export default function Page() {
+  return (
+    <main className="flex min-h-screen flex-col p-6">
+      {/* Header */}
+
+      {/* Body */}
+      <div className="mt-4 flex grow flex-col gap-4 md:flex-row">
+        <Link
+          href="/dashboard"
+          className="flex items-center gap-5 self-start rounded-lg bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-400 md:text-base"
+        >
+          <span>homepage</span> <ArrowRightIcon className="w-5 md:w-6" />
+        </Link>
+      </div>
+    </main>
+  );
 }
