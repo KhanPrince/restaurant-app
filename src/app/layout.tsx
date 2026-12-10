@@ -12,15 +12,14 @@ export default function RootLayout({
       <body
         className={`${roboto.className} antialiased w-dvw h-dvh md:overflow-hidden`}
       >
-        <Link
-          className="mb-1 flex h-[8vh] items-end justify-start rounded-md bg-blue-600 p-4 md:h-[12vh]"
-          href="/dashboard"
-        >
-          <div className="w-32 text-white md:w-40">
-            My Restaurant
-            {/* <AcmeLogo /> */}
-          </div>
-        </Link>
+        <div className=" hidden mb-1 md:flex items-end justify-start rounded-md bg-blue-600 p-6 md:h-[12vh]">
+          <Link className="text-2xl font-bold" href="/dashboard">
+            <div className=" text-white w-58">
+              My Restaurant
+              {/* <AcmeLogo /> */}
+            </div>
+          </Link>
+        </div>
         {children}
       </body>
     </html>

@@ -1,31 +1,56 @@
-import Link from "next/link";
+"use client";
 import NavLinks from "@/src/components/dashboard/navlinks";
-// import AcmeLogo from "@/app/ui/acme-logo";
-import { PowerIcon } from "@heroicons/react/24/outline";
-// import { signOut } from "@/app/auth";
+import { PowerIcon, Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+import { useState } from "react";
 
 export default function SideNav() {
-  return (
-    <div className="flex h-[10vh] md:h-[87vh] flex-col px-3 py-4 md:px-2 bg-slate-100 rounded-md">
-      <div className="flex grow flex-row justify-between space-x-2 md:flex-col md:space-x-0 md:space-y-2">
-        <NavLinks w-6 />
-        <div className="hidden h-auto w-6 md:w-full grow rounded-md bg-gray-50 md:block"></div>
+  const [isOpen, setIsOpen] = useState(false);
 
-        <button className="flex h-12 w-6 md:w-full grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3">
-          <PowerIcon className="w-6" />
-          <div className="hidden md:block text-blue-600">Sign Out</div>
-        </button>
-        {/* <form
-          action={async () => {
-            "use server";
-            await signOut({ redirectTo: "/" });
-          }}
-        >
-          <button className="flex h-[48px] w-full grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3">
-            <PowerIcon className="w-6" />
-            <div className="hidden md:block">Sign Out</div>
+  return (
+    /* 1. Added 'relative z-50' so the dropdown floats above all page content */
+    <div className="relative z-50 flex h-auto  flex-col rounded-md   mx-6 md:mx-0 md:h-[87vh] md:px-2">
+      <div className="flex grow flex-col  justify-between mt-3 rounded-md">
+        {/* Mobile Header Bar */}
+        <div className="flex items-center justify-between rounded-xl border-b border-slate-300 bg-blue-600 p-2 md:hidden">
+          <span className="text-lg font-bold text-white">My Restaurant</span>
+
+          <button
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label="Toggle Menu"
+            className="rounded-md p-2 text-white transition-colors duration-200 hover:bg-blue-500 focus:outline-none"
+          >
+            <div className="transition-transform duration-300 ease-in-out">
+              {isOpen ? (
+                <XMarkIcon className="h-6 w-6 rotate-90" />
+              ) : (
+                <Bars3Icon className="h-6 w-6 rotate-0" />
+              )}
+            </div>
           </button>
-        </form> */}
+        </div>
+
+        {/* 2. Floating Blurry Dropdown on Mobile, Normal Column on Desktop */}
+        <div
+          className={`absolute left-0 right-0 top-full z-50  grid rounded-xl border border-white/40 bg-white/50 shadow-lg backdrop-blur-md transition-all duration-300 ease-in-out md:static md:mt-0 md:grow md:grid-rows-[1fr] md:border-none md:bg-transparent md:opacity-100 md:shadow-none md:backdrop-blur-none ${
+            isOpen
+              ? "grid-rows-[1fr] p-3 opacity-100"
+              : "pointer-events-none grid-rows-[0fr] p-0 opacity-0 md:pointer-events-auto"
+          }`}
+        >
+          <nav
+            className="flex flex-col gap-2 overflow-hidden md:grow"
+            onClick={() => setIsOpen(false)}
+          >
+            <NavLinks />
+            <div className="hidden h-auto grow rounded-md bg-gray-50 md:block"></div>
+
+            <button className="flex h-12 items-center justify-center gap-2 rounded-md  p-3 text-sm font-medium text-blue-600 hover:bg-sky-100 md:justify-start md:bg-gray-50 md:p-2 md:px-3">
+              <PowerIcon className="w-6 shrink-0" />
+              <div className="block text-blue-600">Sign Out</div>
+            </button>
+          </nav>
+        </div>
       </div>
     </div>
   );
