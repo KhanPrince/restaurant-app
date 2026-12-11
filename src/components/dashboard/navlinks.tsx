@@ -13,14 +13,10 @@ import clsx from "clsx";
 // Depending on the size of the application, this would be stored in a database.
 const links = [
   { name: "Home", href: "/dashboard", icon: HomeIcon },
-  {
-    name: "Order",
-    href: "/dashboard/Order",
-    icon: DocumentDuplicateIcon,
-  },
+  { name: "Order", href: "/dashboard/order", icon: DocumentDuplicateIcon },
   {
     name: "Reserve Table",
-    href: "/dashboard/ReserveTable",
+    href: "/dashboard/reserve-table",
     icon: UserGroupIcon,
   },
 ];

@@ -11,7 +11,7 @@ export default function SideNav() {
     <div className="relative z-50 flex h-auto  flex-col rounded-md   mx-6 md:mx-0 md:h-[87vh] md:px-2">
       <div className="flex grow flex-col  justify-between mt-3 rounded-md">
         {/* Mobile Header Bar */}
-        <div className="flex items-center justify-between rounded-xl border-b border-slate-300 bg-blue-600 p-2 md:hidden">
+        <div className="flex items-center justify-between rounded-xl border-b border-white/20 bg-blue-600 p-2 md:hidden">
           <span className="text-lg font-bold text-white">My Restaurant</span>
 
           <button

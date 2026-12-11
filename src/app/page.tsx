@@ -1,8 +1,5 @@
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
-import styles from "@/src/components/home.module.css";
-import Image from "next/image";
-import { roboto } from "../components/fonts";
 
 export default function Page() {
   return (
