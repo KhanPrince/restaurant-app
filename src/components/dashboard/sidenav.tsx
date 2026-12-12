@@ -1,15 +1,14 @@
 "use client";
 import NavLinks from "@/src/components/dashboard/navlinks";
-import { PowerIcon, Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
 
 export default function SideNav() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    /* 1. Added 'relative z-50' so the dropdown floats above all page content */
-    <div className="relative z-50 flex h-auto  flex-col rounded-md   mx-6 md:mx-0 md:h-[87vh] md:px-2">
-      <div className="flex grow flex-col  justify-between mt-3 rounded-md">
+    <div className="relative z-50 mx-6 flex h-auto flex-col rounded-md md:mx-0 md:h-[87vh] md:px-2">
+      <div className="mt-3 flex grow flex-col justify-between rounded-md">
         {/* Mobile Header Bar */}
         <div className="flex items-center justify-between rounded-xl border-b border-white/20 bg-blue-600 p-2 md:hidden">
           <span className="text-lg font-bold text-white">My Restaurant</span>
@@ -30,9 +29,9 @@ export default function SideNav() {
           </button>
         </div>
 
-        {/* 2. Floating Blurry Dropdown on Mobile, Normal Column on Desktop */}
+        {/* Frosted-Glass Container: Active on both mobile dropdown and desktop sidebar */}
         <div
-          className={`absolute left-0 right-0 top-full z-50  grid rounded-xl border border-white/40 bg-white/50 shadow-lg backdrop-blur-md transition-all duration-300 ease-in-out md:static md:mt-0 md:grow md:grid-rows-[1fr] md:border-none md:bg-transparent md:opacity-100 md:shadow-none md:backdrop-blur-none ${
+          className={`absolute left-0 right-0 top-full z-50 grid rounded-xl border border-white/40 bg-white/50 shadow-lg backdrop-blur-md transition-all duration-300 ease-in-out md:static md:mt-0 md:grow md:grid-rows-[1fr] md:p-3 md:opacity-100 ${
             isOpen
               ? "grid-rows-[1fr] p-3 opacity-100"
               : "pointer-events-none grid-rows-[0fr] p-0 opacity-0 md:pointer-events-auto"
@@ -43,12 +42,8 @@ export default function SideNav() {
             onClick={() => setIsOpen(false)}
           >
             <NavLinks />
-            <div className="hidden h-auto grow rounded-md bg-gray-50 md:block"></div>
-
-            <button className="flex h-12 items-center justify-center gap-2 rounded-md  p-3 text-sm font-medium text-blue-600 hover:bg-sky-100 md:justify-start md:bg-gray-50 md:p-2 md:px-3">
-              <PowerIcon className="w-6 shrink-0" />
-              <div className="block text-blue-600">Sign Out</div>
-            </button>
+            {/* Made spacer translucent so the frosted glass effect stays visible */}
+            <div className="hidden h-auto grow rounded-md  md:block"></div>
           </nav>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/src/lib/supabase-server";
-import { logout } from "../login/actions";
+import AdminSideNav from "@/src/components/admin/adminSidenav";
 
 export default async function AdminLayout({
   children,
@@ -22,14 +22,11 @@ export default async function AdminLayout({
   if (!adminRow) redirect("/login?error=notadmin");
 
   return (
-    <div className="p-4">
-      <header className="mb-6 flex items-center justify-between border-b pb-3">
-        <span className="font-semibold">Admin</span>
-        <form action={logout}>
-          <button className="text-sm underline">Log out</button>
-        </form>
-      </header>
-      {children}
+    <div className="flex h-screen flex-col md:flex-row md:overflow-hidden">
+      <div className="w-full h-[10vh]  flex-none md:w-64">
+        <AdminSideNav />
+      </div>
+      <div className="grow p-6 md:overflow-y-auto md:p-12">{children}</div>
     </div>
   );
 }

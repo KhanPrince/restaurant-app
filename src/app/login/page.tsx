@@ -13,7 +13,7 @@ export default async function LoginPage({
   const { error } = await searchParams;
 
   return (
-    <main className="mx-auto mt-20 max-w-sm p-4">
+    <main className="border-2 bg-black rounded-xl border-gray-300 mx-auto mt-20 max-w-sm p-4">
       <h1 className="mb-6 text-2xl">Staff login</h1>
 
       {error && (
@@ -37,7 +37,10 @@ export default async function LoginPage({
           required
           className="rounded border p-2"
         />
-        <button type="submit" className="rounded bg-black p-2 text-white">
+        <button
+          type="submit"
+          className="rounded bg-slate-800 hover:bg-blue-600 p-2 text-white"
+        >
           Log in
         </button>
       </form>

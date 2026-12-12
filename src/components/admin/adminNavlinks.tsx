@@ -1,0 +1,43 @@
+"use client";
+
+import { HomeIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import clsx from "clsx";
+
+// Map of links to display in the side navigation.
+// Depending on the size of the application, this would be stored in a database.
+const links = [
+  { name: "Admin", href: "/admin", icon: HomeIcon },
+  {
+    name: "Edit Menu",
+    href: "/admin/menu",
+    icon: PencilSquareIcon,
+  },
+];
+
+export default function AdminNavLinks() {
+  const pathname = usePathname();
+  return (
+    <>
+      {links.map((link) => {
+        const LinkIcon = link.icon;
+        return (
+          <Link
+            key={link.name}
+            href={link.href}
+            className={clsx(
+              "flex h-12  grow items-center justify-center gap-2 rounded-md  p-2 text-sm font-medium hover:bg-sky-100 text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3",
+              {
+                "bg-sky-100 text-blue-600": pathname === link.href,
+              },
+            )}
+          >
+            <LinkIcon className=" w-6" />
+            <p className="block">{link.name}</p>
+          </Link>
+        );
+      })}
+    </>
+  );
+}
