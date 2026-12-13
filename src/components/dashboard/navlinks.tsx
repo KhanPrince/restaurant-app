@@ -8,6 +8,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
+import { useCart } from "@/src/lib/cart-context";
 
 // Map of links to display in the side navigation.
 // Depending on the size of the application, this would be stored in a database.
@@ -23,6 +24,7 @@ const links = [
 
 export default function NavLinks() {
   const pathname = usePathname();
+  const { totalCount } = useCart();
   return (
     <>
       {links.map((link) => {
@@ -40,6 +42,11 @@ export default function NavLinks() {
           >
             <LinkIcon className=" w-6" />
             <p className="block">{link.name}</p>
+            {link.name === "Order" && totalCount > 0 && (
+              <span className="rounded-full bg-blue-600 px-2 text-xs text-white">
+                {totalCount}
+              </span>
+            )}
           </Link>
         );
       })}

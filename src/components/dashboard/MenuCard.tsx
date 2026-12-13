@@ -1,5 +1,8 @@
+"use client";
 import Image from "next/image";
 import type { MenuItem } from "@/src/types";
+import { useCart } from "@/src/lib/cart-context";
+import { unitPrice } from "@/src/lib/pricing";
 
 const TAG_LABELS: Record<string, string> = {
   veg: "🟢 Veg",
@@ -8,7 +11,9 @@ const TAG_LABELS: Record<string, string> = {
 };
 
 export default function MenuCard({ item }: { item: MenuItem }) {
-  const finalPrice = item.price * (1 - item.discount_percent / 100);
+  const finalPrice = unitPrice(item.price, item.discount_percent);
+  const { lines, addItem } = useCart();
+  const inCart = lines.find((l) => l.id === item.id)?.quantity ?? 0;
 
   return (
     <div
@@ -77,6 +82,18 @@ export default function MenuCard({ item }: { item: MenuItem }) {
             </span>
           )}
         </div>
+        <button
+          type="button"
+          disabled={!item.is_available}
+          onClick={() => addItem(item.id)}
+          className="mt-2 w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white hover:cursor-pointer disabled:cursor-not-allowed disabled:bg-slate-400"
+        >
+          {!item.is_available
+            ? "Unavailable"
+            : inCart > 0
+              ? `Add another (${inCart} in cart)`
+              : "Add to cart"}
+        </button>
       </div>
     </div>
   );

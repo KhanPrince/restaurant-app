@@ -42,5 +42,6 @@ export async function updateItem(
 
   revalidatePath("/admin/menu");
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/order");
   return { ok: true, message: "Saved ✓" };
 }
