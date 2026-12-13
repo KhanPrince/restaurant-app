@@ -1,5 +1,5 @@
 import { roboto } from "@/src/components/fonts";
-import MenuList from "@/src/components/MenuList";
+import MenuList from "@/src/components/dashboard/MenuList";
 import { supabase } from "@/src/lib/supabase";
 
 export default async function Page() {

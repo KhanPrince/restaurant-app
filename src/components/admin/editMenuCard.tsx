@@ -4,8 +4,8 @@ import Image from "next/image";
 
 export default function EditMenuCard({ item }: { item: MenuItem }) {
   return (
-    <div className="rounded-xl aspect-auto border border-slate-800 bg-slate shadow-sm overflow-hidden">
-      <div className="relative h-60    bg-gray-100 overflow-hidden  border-2 border-slate-600 rounded-t-xl">
+    <div className="rounded-xl aspect-auto  bg-white shadow-lg backdrop-blur-md   overflow-hidden text-slate-900">
+      <div className="relative h-60     overflow-hidden  border-2 border-slate-600 rounded-t-xl">
         {item.image_url && (
           <Image
             src={item.image_url}
@@ -19,15 +19,17 @@ export default function EditMenuCard({ item }: { item: MenuItem }) {
       <form
         key={item.id}
         action={updateItem}
-        className="flex flex-wrap items-center gap-4 rounded border p-3"
+        className="flex flex-wrap items-center gap-4  p-3"
       >
         {/* image , available, discount% */}
 
         <input type="hidden" name="id" value={item.id} />
 
-        <span className="w-40 font-medium">{item.name}</span>
+        <span className=" block mx-auto text-center border rounded-md bg-blue-600 text-white  w-full font-medium">
+          {item.name}
+        </span>
 
-        <label className="flex items-center gap-1 text-sm">
+        <label className="flex items-center gap-1 text-sm  rounded-md">
           Price
           <input
             name="price"
@@ -35,11 +37,11 @@ export default function EditMenuCard({ item }: { item: MenuItem }) {
             step="1"
             min="1"
             defaultValue={item.price}
-            className="w-24 rounded border p-1"
+            className=" focus:outline-none focus:bg-sky-100 w-24 rounded border border-blue-600 p-1"
           />
         </label>
 
-        <label className="flex items-center gap-1 text-sm">
+        <label className="flex items-center gap-1 text-sm ">
           Discount %
           <input
             name="discount_percent"
@@ -47,7 +49,7 @@ export default function EditMenuCard({ item }: { item: MenuItem }) {
             min="0"
             max="100"
             defaultValue={item.discount_percent}
-            className="w-20 rounded border p-1"
+            className="w-20 rounded border border-blue-600 p-1 focus:outline-none focus:bg-sky-100"
           />
         </label>
 
@@ -69,7 +71,7 @@ export default function EditMenuCard({ item }: { item: MenuItem }) {
           Daily special
         </label>
 
-        <button className="rounded bg-blue-600 px-3 py-1 text-sm text-white">
+        <button className="rounded  bg-blue-600 text-white hover:cursor-pointer px-3 py-1 text-sm ">
           Update
         </button>
       </form>

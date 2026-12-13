@@ -10,7 +10,6 @@ export default async function AdminMenuPage() {
       "id, name,image_url, price, discount_percent, is_available, is_special",
     )
     .order("id");
-  console.log("items from admin/menu: ", items);
 
   if (error) return <p>Could not load menu items.</p>;
 
