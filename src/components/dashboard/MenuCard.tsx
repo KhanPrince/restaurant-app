@@ -12,7 +12,7 @@ export default function MenuCard({ item }: { item: MenuItem }) {
 
   return (
     <div
-      className={`rounded-xl aspect-auto border border-slate-800 bg-white shadow-sm overflow-hidden ${!item.is_available ? "opacity-60" : ""}`}
+      className={`rounded-xl aspect-auto border border-slate-800 bg-white shadow-sm overflow-hidden ${!item.is_available ? "opacity-50" : ""}`}
     >
       {/* image , available, discount% */}
       <div className="relative h-60    bg-gray-100 overflow-hidden  border-2 border-slate-600 rounded-t-xl">
@@ -26,12 +26,12 @@ export default function MenuCard({ item }: { item: MenuItem }) {
           />
         )}
         {!item.is_available && (
-          <span className="absolute top-2 left-2 rounded bg-red-600 px-2 py-1 text-xs text-white">
+          <span className="absolute top-2 left-2 rounded-xl opacity-100 bg-red-600 px-2 py-1 text-xs text-white">
             Out of stock
           </span>
         )}
         {item.discount_percent > 0 && (
-          <span className="absolute top-2 right-2 rounded bg-green-600 px-2 py-1 text-xs text-slate-600">
+          <span className="absolute top-2 right-2 rounded-xl bg-green-600 px-2 py-1 text-xs text-white">
             {item.discount_percent}% OFF
           </span>
         )}

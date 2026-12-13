@@ -1,8 +1,23 @@
-import { updateItem } from "@/src/app/admin/menu/actions";
+"use client";
+
+import { useActionState } from "react";
+import { updateItem, type UpdateState } from "@/src/app/admin/menu/actions";
 import { MenuItem } from "@/src/types";
 import Image from "next/image";
 
 export default function EditMenuCard({ item }: { item: MenuItem }) {
+  const [state, formAction, isPending] = useActionState<UpdateState, FormData>(
+    updateItem,
+    null,
+  );
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    const data = new FormData(e.currentTarget);
+    const ok = window.confirm(
+      `Update "${item.name}"?\n\nPrice: ₹${data.get("price")}\nDiscount: ${data.get("discount_percent")}%`,
+    );
+    if (!ok) e.preventDefault(); // cancel: the form is not sent
+  }
   return (
     <div className="rounded-xl aspect-auto  bg-white shadow-lg backdrop-blur-md   overflow-hidden text-slate-900">
       <div className="relative h-60     overflow-hidden  border-2 border-slate-600 rounded-t-xl">
@@ -17,15 +32,15 @@ export default function EditMenuCard({ item }: { item: MenuItem }) {
         )}
       </div>
       <form
-        key={item.id}
-        action={updateItem}
+        action={formAction}
+        onSubmit={handleSubmit}
         className="flex flex-wrap items-center gap-4  p-3"
       >
         {/* image , available, discount% */}
 
         <input type="hidden" name="id" value={item.id} />
 
-        <span className=" block mx-auto text-center border rounded-md bg-blue-600 text-white  w-full font-medium">
+        <span className=" block mx-auto text-center border bg-blue-100 border-blue-600 rounded-md   w-full font-medium">
           {item.name}
         </span>
 
@@ -71,9 +86,19 @@ export default function EditMenuCard({ item }: { item: MenuItem }) {
           Daily special
         </label>
 
-        <button className="rounded  bg-blue-600 text-white hover:cursor-pointer px-3 py-1 text-sm ">
-          Update
+        <button
+          disabled={isPending}
+          className="rounded-xl  bg-blue-600 text-white hover:cursor-pointer px-3 py-1 text-sm disabled:opacity-50"
+        >
+          {isPending ? "Saving..." : "Update"}
         </button>
+        {state && (
+          <span
+            className={` text-sm px-3 py-1 rounded-xl ${state.ok ? "text-green-700 bg-green-100" : "text-red-600 bg-red-100"}`}
+          >
+            {state.message}
+          </span>
+        )}
       </form>
     </div>
   );

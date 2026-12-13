@@ -3,7 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/src/lib/supabase-server";
 
-export async function updateItem(formData: FormData) {
+export type UpdateState = { ok: boolean; message: string } | null;
+
+export async function updateItem(
+  _prev: UpdateState,
+  formData: FormData,
+): Promise<UpdateState> {
   const id = Number(formData.get("id"));
   const price = Number(formData.get("price"));
   const discount = Number(formData.get("discount_percent"));
@@ -18,7 +23,10 @@ export async function updateItem(formData: FormData) {
     discount < 0 ||
     discount > 100
   ) {
-    throw new Error("Invalid input");
+    return {
+      ok: false,
+      message: "Enter a price above 0 and a discount from 0 to 100.",
+    };
   }
 
   const supabase = await createClient();
@@ -28,8 +36,11 @@ export async function updateItem(formData: FormData) {
     .eq("id", id)
     .select("id");
 
-  if (error || !data?.length) throw new Error("Update failed");
+  if (error || !data?.length) {
+    return { ok: false, message: "Update failed. Try logging in again." };
+  }
 
   revalidatePath("/admin/menu");
   revalidatePath("/dashboard");
+  return { ok: true, message: "Saved ✓" };
 }
