@@ -32,10 +32,13 @@ export default function CartView({ items }: { items: Item[] }) {
       hasProblems = true;
       return (
         <li key={line.id} className="flex items-center justify-between p-3">
-          <span className="text-red-600">
+          <span className="text-red-600 text-sm ">
             This item is no longer on the menu.
           </span>
-          <button onClick={() => removeItem(line.id)} className="text-sm ">
+          <button
+            onClick={() => removeItem(line.id)}
+            className="text-sm text-red-600"
+          >
             Remove
           </button>
         </li>
@@ -47,11 +50,14 @@ export default function CartView({ items }: { items: Item[] }) {
       hasProblems = true;
       return (
         <li key={line.id} className="flex items-center justify-between p-3">
-          <span>
+          <span className="text-slate-600 flex items-center  gap-3">
             {item.name}{" "}
-            <span className="text-red-600">(currently unavailable)</span>
+            <span className="text-red-600 text-sm">currently unavailable</span>
           </span>
-          <button onClick={() => removeItem(line.id)} className="text-sm ">
+          <button
+            onClick={() => removeItem(line.id)}
+            className="text-sm text-red-600 "
+          >
             Remove
           </button>
         </li>
@@ -63,8 +69,8 @@ export default function CartView({ items }: { items: Item[] }) {
     total += lineTotal;
 
     return (
-      <li key={line.id} className="flex items-center gap-3 p-3">
-        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-gray-100">
+      <li key={line.id} className="flex items-center gap-3 p-1 ">
+        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-gray-100 ">
           {item.image_url && (
             <Image
               src={item.image_url}
@@ -77,32 +83,32 @@ export default function CartView({ items }: { items: Item[] }) {
         </div>
 
         <div className="grow">
-          <p className="font-medium text-slate-600">{item.name}</p>
-          <p className="text-sm text-slate-500">₹{each} each</p>
+          <p className="font-medium text-slate-600 text-sm">{item.name}</p>
+          <p className="text-xs text-slate-500">₹{each} each</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 ">
           <button
             onClick={() => setQuantity(line.id, line.quantity - 1)}
             aria-label={`Decrease ${item.name}`}
-            className="h-8 w-8 rounded-md text-slate-600 border border-slate-300"
+            className="h-6 w-6 rounded-md text-slate-600 border border-slate-300"
           >
             −
           </button>
-          <span className="w-6 text-slate-600 text-center">
+          <span className="w-6 text-slate-600  text-center">
             {line.quantity}
           </span>
           <button
             onClick={() => setQuantity(line.id, line.quantity + 1)}
             disabled={line.quantity >= 20}
             aria-label={`Increase ${item.name}`}
-            className="h-8 w-8 rounded-md text-slate-600 border border-slate-300 disabled:opacity-40"
+            className="h-6 w-6 rounded-md text-slate-600 border border-slate-300 disabled:opacity-40"
           >
             +
           </button>
         </div>
 
-        <p className="w-20 text-right text-slate-600 font-semibold">
+        <p className="w-20 text-center text-sm text-slate-600 font-semibold">
           ₹{lineTotal}
         </p>
       </li>
@@ -110,8 +116,11 @@ export default function CartView({ items }: { items: Item[] }) {
   });
 
   return (
-    <div className="max-w-2xl">
-      <ul className="divide-y rounded-xl border bg-white">{rows}</ul>
+    <div
+      className=" overflow-hidden bg-gray-300
+    rounded-md max-w-2xl"
+    >
+      <ul className="divide-y rounded-md border  bg-white">{rows}</ul>
 
       <div className="mt-4 flex items-center justify-between">
         <button
@@ -129,7 +138,7 @@ export default function CartView({ items }: { items: Item[] }) {
       </div>
 
       {hasProblems && (
-        <p className="mt-3 text-sm text-red-600">
+        <p className="mt-3 text-sm text-red-600 px-3">
           Remove the unavailable items above to continue.
         </p>
       )}

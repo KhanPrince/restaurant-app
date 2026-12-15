@@ -12,7 +12,7 @@ export default async function OrderPage() {
   }
 
   return (
-    <main>
+    <main className="overflow-hidden">
       <h1 className="mb-4 text-xl md:text-2xl">Your order</h1>
       <CartView items={items ?? []} />
     </main>
