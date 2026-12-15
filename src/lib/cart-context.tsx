@@ -8,14 +8,46 @@ import {
   type ReactNode,
 } from "react";
 
-export type CartLine = { id: number; quantity: number };
+export type CartLine = {
+  key: string;
+  id: number;
+  toppingIds: number[];
+  quantity: number;
+};
+
+export function makeKey(id: number, toppingIds: number[]): string {
+  return `${id}:${[...toppingIds].sort((a, b) => a - b).join(",")}`;
+}
+
+// Saved carts come from localStorage, which the user can edit and which
+// may be in an older format. Rebuild every line instead of trusting it.
+function cleanLines(raw: unknown): CartLine[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((l) => typeof l?.id === "number" && typeof l?.quantity === "number")
+    .map((l) => {
+      const toppingIds: number[] = Array.isArray(l.toppingIds)
+        ? ([
+            ...new Set(
+              l.toppingIds.filter((t: unknown) => typeof t === "number"),
+            ),
+          ] as number[])
+        : [];
+      return {
+        key: makeKey(l.id, toppingIds),
+        id: l.id,
+        toppingIds,
+        quantity: Math.min(Math.max(l.quantity, 1), 20),
+      };
+    });
+}
 
 type CartContextValue = {
   lines: CartLine[];
   totalCount: number;
-  addItem: (id: number) => void;
-  setQuantity: (id: number, quantity: number) => void;
-  removeItem: (id: number) => void;
+  addItem: (id: number, toppingIds?: number[]) => void;
+  setQuantity: (key: string, quantity: number) => void;
+  removeItem: (key: string) => void;
   clear: () => void;
   loaded: boolean;
 };
@@ -31,7 +63,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) setLines(JSON.parse(saved));
+      if (saved) setLines(cleanLines(JSON.parse(saved)));
     } catch {
       // Corrupt data? Start with an empty cart.
     }
@@ -43,29 +75,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (loaded) localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
   }, [lines, loaded]);
 
-  function addItem(id: number) {
+  function addItem(id: number, toppingIds: number[] = []) {
+    const key = makeKey(id, toppingIds);
     setLines((current) => {
-      const existing = current.find((l) => l.id === id);
+      const existing = current.find((l) => l.key === key);
       if (existing) {
         return current.map((l) =>
-          l.id === id ? { ...l, quantity: Math.min(l.quantity + 1, 20) } : l,
+          l.key === key ? { ...l, quantity: Math.min(l.quantity + 1, 20) } : l,
         );
       }
-      return [...current, { id, quantity: 1 }];
+      return [...current, { key, id, toppingIds, quantity: 1 }];
     });
   }
 
-  function setQuantity(id: number, quantity: number) {
-    if (quantity <= 0) return removeItem(id);
+  function setQuantity(key: string, quantity: number) {
+    if (quantity <= 0) return removeItem(key);
     setLines((current) =>
       current.map((l) =>
-        l.id === id ? { ...l, quantity: Math.min(quantity, 20) } : l,
+        l.key === key ? { ...l, quantity: Math.min(quantity, 20) } : l,
       ),
     );
   }
 
-  function removeItem(id: number) {
-    setLines((current) => current.filter((l) => l.id !== id));
+  function removeItem(key: string) {
+    setLines((current) => current.filter((l) => l.key !== key));
   }
 
   function clear() {

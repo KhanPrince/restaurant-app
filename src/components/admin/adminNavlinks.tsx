@@ -1,6 +1,10 @@
 "use client";
 
-import { HomeIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
+import {
+  HomeIcon,
+  PencilSquareIcon,
+  PlusCircleIcon,
+} from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
@@ -14,6 +18,7 @@ const links = [
     href: "/admin/menu",
     icon: PencilSquareIcon,
   },
+  { name: "Toppings", href: "/admin/toppings", icon: PlusCircleIcon },
 ];
 
 export default function AdminNavLinks() {

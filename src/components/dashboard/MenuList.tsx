@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import MenuCard from "./MenuCard";
-import type { Category, MenuItem } from "@/src/types";
+import type { Category, MenuItem, Topping } from "@/src/types";
 
 export default function MenuList({
   categories,
   items,
+  toppingsByItem,
 }: {
   categories: Category[];
   items: MenuItem[];
+  toppingsByItem: Record<number, Topping[]>;
 }) {
   const [active, setActive] = useState<number | null>(null);
   const visible =
@@ -37,7 +39,11 @@ export default function MenuList({
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((item) => (
-          <MenuCard key={item.id} item={item} />
+          <MenuCard
+            key={item.id}
+            item={item}
+            toppings={toppingsByItem[item.id] ?? []}
+          />
         ))}
       </div>
     </div>

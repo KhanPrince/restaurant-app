@@ -1,8 +1,9 @@
 "use client";
 import Image from "next/image";
-import type { MenuItem } from "@/src/types";
+import type { MenuItem, Topping } from "@/src/types";
 import { useCart } from "@/src/lib/cart-context";
 import { unitPrice } from "@/src/lib/pricing";
+import { useState } from "react";
 
 const TAG_LABELS: Record<string, string> = {
   veg: "🟢 Veg",
@@ -10,11 +11,31 @@ const TAG_LABELS: Record<string, string> = {
   gluten_free: "Gluten free",
 };
 
-export default function MenuCard({ item }: { item: MenuItem }) {
+export default function MenuCard({
+  item,
+  toppings,
+}: {
+  item: MenuItem;
+  toppings: Topping[];
+}) {
   const finalPrice = unitPrice(item.price, item.discount_percent);
   const { lines, addItem } = useCart();
-  const inCart = lines.find((l) => l.id === item.id)?.quantity ?? 0;
+  const inCart = lines
+    .filter((l) => l.id === item.id)
+    .reduce((sum, l) => sum + l.quantity, 0);
 
+  const [selected, setSelected] = useState<number[]>([]);
+
+  function toggleTopping(id: number) {
+    setSelected((cur) =>
+      cur.includes(id) ? cur.filter((t) => t !== id) : [...cur, id],
+    );
+  }
+
+  function handleAdd() {
+    addItem(item.id, selected);
+    setSelected([]); // reset the checkboxes after adding
+  }
   return (
     <div
       className={`rounded-xl aspect-auto border border-slate-800 bg-white shadow-sm overflow-hidden ${!item.is_available ? "opacity-50" : ""}`}
@@ -82,10 +103,35 @@ export default function MenuCard({ item }: { item: MenuItem }) {
             </span>
           )}
         </div>
+        {toppings.length > 0 && item.is_available && (
+          <fieldset className="space-y-1 pt-1">
+            <legend className="text-xs font-medium text-slate-600">
+              Extra toppings
+            </legend>
+            <div className="gap-x-8 gap-y-1 grid grid-cols-2 ">
+              {toppings.map((t) => (
+                <label
+                  key={t.id}
+                  className="flex items-center justify-between text-xs text-slate-700"
+                >
+                  <span className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(t.id)}
+                      onChange={() => toggleTopping(t.id)}
+                    />
+                    {t.name}
+                  </span>
+                  <span>+ ₹{t.price}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <button
           type="button"
           disabled={!item.is_available}
-          onClick={() => addItem(item.id)}
+          onClick={handleAdd}
           className="mt-2 w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white hover:cursor-pointer disabled:cursor-not-allowed disabled:bg-slate-400"
         >
           {!item.is_available

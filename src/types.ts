@@ -15,3 +15,10 @@ export type MenuItem = {
   rating_avg: number;
   rating_count: number;
 };
+
+export type Topping = {
+  id: number;
+  name: string;
+  price: number;
+  is_available: boolean;
+};

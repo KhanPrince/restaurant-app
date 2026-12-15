@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCart } from "@/src/lib/cart-context";
 import { unitPrice } from "@/src/lib/pricing";
+import { Topping } from "@/src/types";
 
 type Item = {
   id: number;
@@ -13,13 +14,20 @@ type Item = {
   image_url: string | null;
 };
 
-export default function CartView({ items }: { items: Item[] }) {
+export default function CartView({
+  items,
+  toppings,
+}: {
+  items: Item[];
+  toppings: Topping[];
+}) {
   const { lines, loaded, setQuantity, removeItem, clear } = useCart();
 
   if (!loaded) return <p>Loading your cart...</p>;
   if (lines.length === 0) return <p>Your cart is empty.</p>;
 
   const byId = new Map(items.map((i) => [i.id, i]));
+  const toppingsById = new Map(toppings.map((t) => [t.id, t]));
 
   let total = 0;
   let hasProblems = false;
@@ -31,12 +39,12 @@ export default function CartView({ items }: { items: Item[] }) {
     if (!item) {
       hasProblems = true;
       return (
-        <li key={line.id} className="flex items-center justify-between p-3">
+        <li key={line.key} className="flex items-center justify-between p-3">
           <span className="text-red-600 text-sm ">
             This item is no longer on the menu.
           </span>
           <button
-            onClick={() => removeItem(line.id)}
+            onClick={() => removeItem(line.key)}
             className="text-sm text-red-600"
           >
             Remove
@@ -45,18 +53,25 @@ export default function CartView({ items }: { items: Item[] }) {
       );
     }
 
+    const chosen = line.toppingIds.map((id) => toppingsById.get(id));
+    const toppingProblem = chosen.some((t) => !t || !t.is_available);
+
     // Item exists but is out of stock
-    if (!item.is_available) {
+    if (!item.is_available || toppingProblem) {
       hasProblems = true;
       return (
-        <li key={line.id} className="flex items-center justify-between p-3">
-          <span className="text-slate-600 flex items-center  gap-3">
+        <li key={line.key} className="flex items-center justify-between p-3">
+          <span className="text-slate-600">
             {item.name}{" "}
-            <span className="text-red-600 text-sm">currently unavailable</span>
+            <span className="text-red-600 text-sm pl-1">
+              {item.is_available
+                ? "a chosen topping is unavailable"
+                : "currently unavailable"}
+            </span>
           </span>
           <button
-            onClick={() => removeItem(line.id)}
-            className="text-sm text-red-600 "
+            onClick={() => removeItem(line.key)}
+            className="text-sm text-red-600 bg-red-100 px-2 rounded-xl"
           >
             Remove
           </button>
@@ -64,12 +79,13 @@ export default function CartView({ items }: { items: Item[] }) {
       );
     }
 
-    const each = unitPrice(item.price, item.discount_percent);
+    const extrasTotal = chosen.reduce((sum, t) => sum + (t?.price ?? 0), 0);
+    const each = unitPrice(item.price, item.discount_percent) + extrasTotal;
     const lineTotal = each * line.quantity;
     total += lineTotal;
 
     return (
-      <li key={line.id} className="flex items-center gap-3 p-1 ">
+      <li key={line.key} className="flex items-center gap-3 p-1">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-gray-100 ">
           {item.image_url && (
             <Image
@@ -84,12 +100,17 @@ export default function CartView({ items }: { items: Item[] }) {
 
         <div className="grow">
           <p className="font-medium text-slate-600 text-sm">{item.name}</p>
+          {chosen.length > 0 && (
+            <p className="text-xs text-slate-500">
+              + {chosen.map((t) => t?.name).join(", ")}
+            </p>
+          )}
           <p className="text-xs text-slate-500">₹{each} each</p>
         </div>
 
         <div className="flex items-center gap-2 ">
           <button
-            onClick={() => setQuantity(line.id, line.quantity - 1)}
+            onClick={() => setQuantity(line.key, line.quantity - 1)}
             aria-label={`Decrease ${item.name}`}
             className="h-6 w-6 rounded-md text-slate-600 border border-slate-300"
           >
@@ -99,7 +120,7 @@ export default function CartView({ items }: { items: Item[] }) {
             {line.quantity}
           </span>
           <button
-            onClick={() => setQuantity(line.id, line.quantity + 1)}
+            onClick={() => setQuantity(line.key, line.quantity + 1)}
             disabled={line.quantity >= 20}
             aria-label={`Increase ${item.name}`}
             className="h-6 w-6 rounded-md text-slate-600 border border-slate-300 disabled:opacity-40"
@@ -118,9 +139,9 @@ export default function CartView({ items }: { items: Item[] }) {
   return (
     <div
       className=" overflow-hidden bg-gray-300
-    rounded-md max-w-2xl"
+    rounded-md max-w-2xl p-2"
     >
-      <ul className="divide-y rounded-md border  bg-white">{rows}</ul>
+      <ul className="divide-y rounded-md border gap-1 bg-white">{rows}</ul>
 
       <div className="mt-4 flex items-center justify-between">
         <button
@@ -138,7 +159,7 @@ export default function CartView({ items }: { items: Item[] }) {
       </div>
 
       {hasProblems && (
-        <p className="mt-3 text-sm text-red-600 px-3">
+        <p className="mt-3 text-sm text-red-600 ">
           Remove the unavailable items above to continue.
         </p>
       )}
