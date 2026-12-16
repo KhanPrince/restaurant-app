@@ -36,7 +36,7 @@ export default function EditMenuCard({
             alt={item.name}
             fill
             className=" aspect-4/3 h-full w-full object-cover object-center"
-            sizes="(max-width: 768px) "
+            sizes="(max-width: 768px) 100vw, 33vw "
           />
         )}
       </div>

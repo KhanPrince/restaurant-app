@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCart } from "@/src/lib/cart-context";
 import { unitPrice } from "@/src/lib/pricing";
 import { Topping } from "@/src/types";
+import Link from "next/link";
 
 type Item = {
   id: number;
@@ -164,12 +165,21 @@ export default function CartView({
         </p>
       )}
 
-      <button
-        disabled={hasProblems || total === 0}
-        className="mt-4 w-full rounded-md bg-blue-600 py-2 font-medium text-white disabled:bg-slate-400"
-      >
-        Proceed to checkout
-      </button>
+      {hasProblems || total === 0 ? (
+        <button
+          disabled
+          className="mt-4 w-full rounded-md bg-blue-600 py-2 font-medium text-white disabled:bg-slate-400"
+        >
+          Proceed to checkout
+        </button>
+      ) : (
+        <Link
+          href="/dashboard/checkout"
+          className="mt-4 w-full rounded-md bg-blue-600 py-2 font-medium text-white disabled:bg-slate-400 block text-center"
+        >
+          Proceed to checkout
+        </Link>
+      )}
     </div>
   );
 }

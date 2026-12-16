@@ -48,7 +48,7 @@ export default function MenuCard({
             alt={item.name}
             fill
             className=" aspect-4/3 h-full w-full object-cover object-center"
-            sizes="(max-width: 768px) "
+            sizes="(max-width: 768px) 100vw,33vw "
           />
         )}
         {!item.is_available && (
@@ -68,9 +68,7 @@ export default function MenuCard({
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-semibold text-slate-700">{item.name}</h3>
           <div className="text-right">
-            <div className="font-semibold text-slate-700">
-              ₹{finalPrice.toFixed(0)}
-            </div>
+            <div className="font-semibold text-slate-700">₹{finalPrice}</div>
             {item.discount_percent > 0 && (
               <div className="text-xs text-red-600 line-through">
                 ₹{item.price}
