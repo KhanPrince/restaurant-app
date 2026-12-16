@@ -2,10 +2,19 @@
 
 import { useActionState } from "react";
 import { updateItem, type UpdateState } from "@/src/app/admin/menu/actions";
-import { MenuItem } from "@/src/types";
+import { MenuItem, Topping } from "@/src/types";
 import Image from "next/image";
+import ItemToppingsForm from "@/src/components/admin/AdminToppingsForm";
 
-export default function EditMenuCard({ item }: { item: MenuItem }) {
+export default function EditMenuCard({
+  item,
+  toppings,
+  selectedToppingIds,
+}: {
+  item: MenuItem;
+  toppings: Topping[];
+  selectedToppingIds: number[];
+}) {
   const [state, formAction, isPending] = useActionState<UpdateState, FormData>(
     updateItem,
     null,
@@ -100,6 +109,12 @@ export default function EditMenuCard({ item }: { item: MenuItem }) {
           </span>
         )}
       </form>
+
+      <ItemToppingsForm
+        itemId={item.id}
+        toppings={toppings}
+        selectedIds={selectedToppingIds}
+      />
     </div>
   );
 }

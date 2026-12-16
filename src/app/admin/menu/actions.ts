@@ -45,3 +45,31 @@ export async function updateItem(
   revalidatePath("/dashboard/order");
   return { ok: true, message: "Saved ✓" };
 }
+export async function setItemToppings(
+  _prev: UpdateState,
+  formData: FormData,
+): Promise<UpdateState> {
+  const itemId = Number(formData.get("menu_item_id"));
+  // getAll returns EVERY checked box with this name
+  const toppingIds = [...new Set(formData.getAll("topping_id").map(Number))];
+
+  if (!Number.isInteger(itemId) || !toppingIds.every(Number.isInteger)) {
+    return { ok: false, message: "Invalid input." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_menu_item_toppings", {
+    p_item: itemId,
+    p_toppings: toppingIds,
+  });
+
+  if (error) {
+    console.error(error);
+    return { ok: false, message: "Could not save toppings." };
+  }
+
+  revalidatePath("/admin/menu");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/order");
+  return { ok: true, message: "Toppings saved ✓" };
+}
