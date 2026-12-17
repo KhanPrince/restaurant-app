@@ -119,6 +119,7 @@ export async function placeOrder(
       error: "We couldn't place your order. Please try again.",
     };
   }
-
+  // Best effort: remember the latest name for the admin customers page.
+  await supabaseAdmin.from("customers").update({ name }).eq("id", customer.id);
   return { ok: true, orderId: orderId as string };
 }
