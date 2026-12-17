@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ClipboardDocumentListIcon,
   HomeIcon,
   PencilSquareIcon,
   PlusCircleIcon,
@@ -14,6 +15,7 @@ import clsx from "clsx";
 // Depending on the size of the application, this would be stored in a database.
 const links = [
   { name: "Admin", href: "/admin", icon: HomeIcon },
+  { name: "Orders", href: "/admin/orders", icon: ClipboardDocumentListIcon },
   {
     name: "Edit Menu",
     href: "/admin/menu",
