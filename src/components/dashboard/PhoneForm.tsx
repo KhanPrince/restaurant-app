@@ -12,7 +12,7 @@ export default function PhoneForm() {
   return (
     <form
       action={formAction}
-      className="flex w-sm mx-auto md:w-md flex-col gap-3"
+      className="flex w-full mx-auto md:w-md flex-col gap-3"
     >
       <label className="text-sm font-medium" htmlFor="phone">
         Mobile number

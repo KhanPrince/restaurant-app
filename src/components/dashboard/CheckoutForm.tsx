@@ -156,7 +156,7 @@ export default function CheckoutForm({ phone }: { phone: string }) {
               Apply
             </button>
           </div>
-          {appliedPromo && quote?.ok && (
+          {appliedPromo && quote?.ok && quote.promoCode && (
             <p
               className={`mt-1 text-sm px-2 py-1 rounded-md ${quote.promoError ? "text-red-600 bg-red-100" : "text-green-700 bg-green-100"}`}
             >
