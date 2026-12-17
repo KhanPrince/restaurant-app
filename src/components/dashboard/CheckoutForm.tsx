@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useCart } from "@/src/lib/cart-context";
 import { getQuote } from "@/src/app/dashboard/checkout/actions";
 import type { OrderType, Quote } from "@/src/lib/quote";
+import { useRouter } from "next/navigation";
+import { placeOrder } from "@/src/app/dashboard/checkout/actions";
 
 const TYPES: { value: OrderType; label: string }[] = [
   { value: "delivery", label: "Delivery" },
@@ -14,7 +16,8 @@ const TYPES: { value: OrderType; label: string }[] = [
 const TIP_PERCENTS = [0, 5, 10, 15];
 
 export default function CheckoutForm({ phone }: { phone: string }) {
-  const { lines, loaded } = useCart();
+  const router = useRouter();
+  const { lines, loaded, clear } = useCart();
 
   const [orderType, setOrderType] = useState<OrderType>("pickup");
   const [name, setName] = useState("");
@@ -27,6 +30,9 @@ export default function CheckoutForm({ phone }: { phone: string }) {
   const [tip, setTip] = useState(0);
 
   const [quote, setQuote] = useState<Quote | null>(null);
+
+  const [placing, setPlacing] = useState(false);
+  const [placeError, setPlaceError] = useState("");
 
   // Ask the server for prices whenever something that affects them changes.
   useEffect(() => {
@@ -71,6 +77,35 @@ export default function CheckoutForm({ phone }: { phone: string }) {
     (orderType !== "dine_in" || tableNumber.trim().length > 0);
   const promoOk = !(appliedPromo && quote?.ok && quote.promoError);
   const canPlace = !!quote?.ok && detailsOk && promoOk;
+
+  async function handlePlace() {
+    setPlacing(true);
+    setPlaceError("");
+
+    const result = await placeOrder({
+      lines: lines.map(({ id, toppingIds, quantity }) => ({
+        id,
+        toppingIds,
+        quantity,
+      })),
+      orderType,
+      promoCode: appliedPromo,
+      tip,
+      name,
+      address,
+      tableNumber,
+      notes,
+    });
+
+    if (result.ok) {
+      router.push(`/dashboard/confirmation/${result.orderId}`);
+      clear();
+      return;
+    }
+
+    setPlaceError(result.error);
+    setPlacing(false);
+  }
 
   return (
     <div className="grid max-w-4xl gap-8 md:grid-cols-2">
@@ -156,14 +191,16 @@ export default function CheckoutForm({ phone }: { phone: string }) {
               Apply
             </button>
           </div>
-          {appliedPromo && quote?.ok && quote.promoCode && (
-            <p
-              className={`mt-1 text-sm px-2 py-1 rounded-md ${quote.promoError ? "text-red-600 bg-red-100" : "text-green-700 bg-green-100"}`}
-            >
-              {quote.promoError ??
-                `${quote.promoCode} applied: −₹${quote.discount}`}
-            </p>
-          )}
+          {appliedPromo &&
+            quote?.ok &&
+            (quote.promoCode || quote.promoError) && (
+              <p
+                className={`mt-1 text-sm  ${quote.promoError ? "text-red-600 " : "text-green-700 "}`}
+              >
+                {quote.promoError ??
+                  `${quote.promoCode} applied: −₹${quote.discount}`}
+              </p>
+            )}
         </div>
 
         <div>
@@ -256,15 +293,21 @@ export default function CheckoutForm({ phone }: { phone: string }) {
           </>
         )}
 
+        {placeError && (
+          <p className="mt-3 text-sm text-red-600">{placeError}</p>
+        )}
+
         <button
-          disabled={!canPlace}
-          className="mt-4 w-full rounded-md cursor-pointer bg-blue-600 py-2 font-medium text-white disabled:bg-slate-400"
+          type="button"
+          onClick={handlePlace}
+          disabled={!canPlace || placing}
+          className="mt-4 w-full rounded-md bg-blue-600 py-2 font-medium text-white disabled:bg-slate-400 cursor-pointer"
         >
-          Place order
+          {placing ? "Placing order..." : "Place order"}
         </button>
         <p className="mt-2 text-xs text-slate-500">
           {canPlace
-            ? "Details look good. Placing the order is the next step."
+            ? "You'll pay in cash when you receive or collect your order."
             : "Fill in the details to continue."}
         </p>
       </div>
