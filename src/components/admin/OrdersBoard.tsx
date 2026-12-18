@@ -6,6 +6,7 @@ import type { OrderStatus } from "@/src/lib/order-status";
 import { useLiveOrders } from "@/src/lib/use-live-orders";
 import { useEffect, useRef, useState } from "react";
 import { useOrderAlert } from "@/src/lib/use-order-alert";
+import { useWakeLock } from "@/src/lib/use-wake-lock";
 
 const COLUMNS: {
   key: string;
@@ -33,6 +34,7 @@ export default function OrdersBoard({ orders }: { orders: KitchenOrder[] }) {
   const live = useLiveOrders();
   const pendingCount = orders.filter((o) => o.status === "pending").length;
   const sound = useOrderAlert(pendingCount);
+  const wake = useWakeLock(sound.enabled);
 
   // Show the waiting count in the browser tab's title.
   const baseTitle = useRef("");
@@ -51,6 +53,11 @@ export default function OrdersBoard({ orders }: { orders: KitchenOrder[] }) {
 
   return (
     <div>
+      {wake.supported && (
+        <span className="text-xs text-slate-600">
+          {wake.held ? "Screen stays awake" : "Screen may go to sleep"}
+        </span>
+      )}
       <div
         className={`mb-3 flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm ${
           sound.enabled
@@ -58,7 +65,7 @@ export default function OrdersBoard({ orders }: { orders: KitchenOrder[] }) {
             : "border-yellow-400 bg-yellow-50"
         }`}
       >
-        <span className="font-medium">Sound alerts: </span>
+        <span className="font-medium ">Sound alerts: </span>
         {sound.enabled ? (
           <button
             type="button"
@@ -111,7 +118,7 @@ export default function OrdersBoard({ orders }: { orders: KitchenOrder[] }) {
             return (
               <label
                 key={col.key}
-                className={`flex-1 cursor-pointer rounded-md border py-2 text-center text-sm ${
+                className={`flex-1 cursor-pointer rounded-md border py-2 text-center text-base ${
                   selected
                     ? "border-blue-600 bg-blue-50 font-medium"
                     : needsAttention

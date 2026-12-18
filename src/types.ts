@@ -1,3 +1,5 @@
+import { OrderType } from "./lib/quote";
+
 export type Category = { id: number; name: string; sort_order: number };
 
 export type MenuItem = {

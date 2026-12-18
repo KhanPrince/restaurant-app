@@ -7,6 +7,7 @@ import {
   nextActions,
   RESTAURANT_TZ,
   type OrderStatus,
+  TYPE_LABEL,
 } from "@/src/lib/order-status";
 import type { OrderType } from "@/src/lib/quote";
 
@@ -30,12 +31,6 @@ export type KitchenOrder = {
     quantity: number;
     toppings: { name: string }[];
   }[];
-};
-
-const TYPE_LABEL: Record<OrderType, string> = {
-  delivery: "Delivery",
-  pickup: "Pickup",
-  dine_in: "Dine-in",
 };
 
 export default function OrderCard({ order }: { order: KitchenOrder }) {
@@ -120,14 +115,14 @@ export default function OrderCard({ order }: { order: KitchenOrder }) {
         >
           <input type="hidden" name="id" value={order.id} />
 
-          <div className="w-full flex flex-row justify-between">
+          <div className="w-full flex flex-row gap-1 justify-between">
             {actions.map((a) => (
               <button
                 key={a.to}
                 name="to"
                 value={a.to}
                 disabled={isPending}
-                className={`rounded-md cursor-pointer w-2/5 px-3 py-2 text-white disabled:opacity-50 ${
+                className={`rounded-md cursor-pointer flex-1  px-3 py-2 text-base text-white disabled:opacity-50 ${
                   a.danger ? "bg-red-600" : "bg-blue-600"
                 }`}
               >

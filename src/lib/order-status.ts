@@ -23,6 +23,11 @@ export const ACTIVE_STATUSES: OrderStatus[] = [
 export const RESTAURANT_TZ = "Asia/Kolkata";
 
 export type StatusAction = { to: OrderStatus; label: string; danger?: boolean };
+export const TYPE_LABEL: Record<OrderType, string> = {
+  delivery: "Delivery",
+  pickup: "Pickup",
+  dine_in: "Dine-in",
+};
 
 export function nextActions(
   status: OrderStatus,
