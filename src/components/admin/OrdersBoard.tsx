@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { SpeakerWaveIcon, SpeakerXMarkIcon } from "@heroicons/react/24/outline";
 import OrderCard, { type KitchenOrder } from "@/src/components/admin/OrderCard";
 import type { OrderStatus } from "@/src/lib/order-status";
+import { useLiveOrders } from "@/src/lib/use-live-orders";
+import { useEffect, useRef, useState } from "react";
+import { useOrderAlert } from "@/src/lib/use-order-alert";
 
 const COLUMNS: {
   key: string;
@@ -27,9 +30,73 @@ const COLUMNS: {
 
 export default function OrdersBoard({ orders }: { orders: KitchenOrder[] }) {
   const [tab, setTab] = useState("new");
+  const live = useLiveOrders();
+  const pendingCount = orders.filter((o) => o.status === "pending").length;
+  const sound = useOrderAlert(pendingCount);
+
+  // Show the waiting count in the browser tab's title.
+  const baseTitle = useRef("");
+  useEffect(() => {
+    baseTitle.current = document.title;
+    return () => {
+      document.title = baseTitle.current;
+    };
+  }, []);
+  useEffect(() => {
+    document.title =
+      pendingCount > 0
+        ? `(${pendingCount}) New orders`
+        : baseTitle.current || "Orders";
+  }, [pendingCount]);
 
   return (
     <div>
+      <div
+        className={`mb-3 flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm ${
+          sound.enabled
+            ? "border-green-300 bg-green-50"
+            : "border-yellow-400 bg-yellow-50"
+        }`}
+      >
+        <span className="font-medium">Sound alerts: </span>
+        {sound.enabled ? (
+          <button
+            type="button"
+            onClick={sound.stop}
+            className="rounded-2xl  bg-blue-600 text-white p-2"
+          >
+            <SpeakerWaveIcon className="h-4 w-4" />
+            <legend className="sr-only">off</legend>
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={sound.start}
+              className="rounded-2xl bg-blue-600 p-2 text-white"
+            >
+              <SpeakerXMarkIcon className="h-4 w-4" />
+              <legend className="sr-only">on</legend>
+            </button>
+          </>
+        )}
+      </div>
+      <p className="mb-3 flex items-center gap-2 text-xs text-slate-500">
+        <span
+          className={`h-2 w-2 rounded-full ${
+            live === "live"
+              ? "bg-green-500"
+              : live === "connecting"
+                ? "bg-yellow-400"
+                : "bg-red-500"
+          }`}
+        />
+        {live === "live"
+          ? "Live"
+          : live === "connecting"
+            ? "Connecting..."
+            : "Offline"}
+      </p>
       {/* Mobile and tablet: three buttons. Hidden on large screens. */}
       <fieldset className="mb-4 lg:hidden">
         <legend className="sr-only">Order stage</legend>
