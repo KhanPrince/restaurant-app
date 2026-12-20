@@ -3,10 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/src/lib/cart-context";
-import { getQuote } from "@/src/app/dashboard/checkout/actions";
 import type { OrderType, Quote } from "@/src/lib/quote";
 import { useRouter } from "next/navigation";
-import { placeOrder } from "@/src/app/dashboard/checkout/actions";
+import {
+  getQuote,
+  placeOrder,
+  verifyPayment,
+  type PaymentMethod,
+  type PaymentSession,
+} from "@/src/app/dashboard/checkout/actions";
+import { loadRazorpay } from "@/src/lib/razorpay-client";
 
 const TYPES: { value: OrderType; label: string }[] = [
   { value: "delivery", label: "Delivery" },
@@ -33,6 +39,13 @@ export default function CheckoutForm({ phone }: { phone: string }) {
 
   const [placing, setPlacing] = useState(false);
   const [placeError, setPlaceError] = useState("");
+  // razorpay
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
+  const [session, setSession] = useState<{
+    orderId: string;
+    payment: PaymentSession;
+  } | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
   // Ask the server for prices whenever something that affects them changes.
   useEffect(() => {
@@ -78,6 +91,50 @@ export default function CheckoutForm({ phone }: { phone: string }) {
   const promoOk = !(appliedPromo && quote?.ok && quote.promoError);
   const canPlace = !!quote?.ok && detailsOk && promoOk;
 
+  async function openCheckout(orderId: string, payment: PaymentSession) {
+    const ready = await loadRazorpay();
+    if (!ready || !window.Razorpay) {
+      setPlaceError(
+        "Could not load the payment window. Check your connection.",
+      );
+      setPlacing(false);
+      return;
+    }
+
+    const rzp = new window.Razorpay({
+      key: payment.keyId,
+      amount: payment.amount,
+      currency: "INR",
+      name: "My Restaurant",
+      description: "Food order",
+      order_id: payment.razorpayOrderId,
+      prefill: { name, contact: phone },
+      handler: async (response) => {
+        setVerifying(true);
+        const res = await verifyPayment({
+          orderId,
+          paymentId: response.razorpay_payment_id,
+          signature: response.razorpay_signature,
+        });
+        if (res.ok) {
+          router.push(`/dashboard/confirmation/${orderId}`);
+          clear();
+        } else {
+          setPlaceError(res.error);
+          setVerifying(false);
+          setPlacing(false);
+        }
+      },
+      modal: {
+        ondismiss: () => setPlacing(false), // closed without paying
+      },
+    });
+
+    rzp.on("payment.failed", (r) => setPlaceError(r.error.description));
+    setPlaceError("");
+    rzp.open();
+  }
+
   async function handlePlace() {
     setPlacing(true);
     setPlaceError("");
@@ -95,43 +152,54 @@ export default function CheckoutForm({ phone }: { phone: string }) {
       address,
       tableNumber,
       notes,
+      paymentMethod,
     });
 
-    if (result.ok) {
-      router.push(`/dashboard/confirmation/${result.orderId}`);
-      clear();
+    if (!result.ok) {
+      setPlaceError(result.error);
+      setPlacing(false);
       return;
     }
 
-    setPlaceError(result.error);
-    setPlacing(false);
-  }
+    if (result.payment) {
+      setSession({ orderId: result.orderId, payment: result.payment });
+      await openCheckout(result.orderId, result.payment);
+      return;
+    }
 
+    router.push(`/dashboard/confirmation/${result.orderId}`);
+    clear();
+  }
   return (
     <div className="grid max-w-4xl gap-8 md:grid-cols-2">
       {/* ---------- left: details ---------- */}
       <div className="space-y-5">
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">Order type</legend>
+          <legend className="mb-2 text-sm font-medium">Payment</legend>
           <div className="flex gap-2">
-            {TYPES.map((t) => (
+            {(
+              [
+                { value: "cod", label: "Cash" },
+                { value: "online", label: "Pay online" },
+              ] as const
+            ).map((m) => (
               <label
-                key={t.value}
-                className={`flex-1 cursor-pointer rounded-md border py-2 text-center text-sm ${
-                  orderType === t.value
-                    ? "border-blue-600 bg-blue-100 font-medium"
+                key={m.value}
+                className={`flex-1 cursor-pointer rounded-md border py-3 text-center text-base ${
+                  paymentMethod === m.value
+                    ? "border-blue-600 bg-blue-50 font-medium"
                     : ""
                 }`}
               >
                 <input
                   type="radio"
-                  name="orderType"
-                  value={t.value}
-                  checked={orderType === t.value}
-                  onChange={() => setOrderType(t.value)}
+                  name="paymentMethod"
+                  value={m.value}
+                  checked={paymentMethod === m.value}
+                  onChange={() => setPaymentMethod(m.value)}
                   className="sr-only"
                 />
-                {t.label}
+                {m.label}
               </label>
             ))}
           </div>
@@ -297,19 +365,54 @@ export default function CheckoutForm({ phone }: { phone: string }) {
           <p className="mt-3 text-sm text-red-600">{placeError}</p>
         )}
 
-        <button
-          type="button"
-          onClick={handlePlace}
-          disabled={!canPlace || placing}
-          className="mt-4 w-full rounded-md bg-blue-600 py-2 font-medium text-white disabled:bg-slate-400 cursor-pointer"
-        >
-          {placing ? "Placing order..." : "Place order"}
-        </button>
-        <p className="mt-2 text-xs text-slate-500">
-          {canPlace
-            ? "You'll pay in cash when you receive or collect your order."
-            : "Fill in the details to continue."}
-        </p>
+        {session ? (
+          <div className="mt-4 rounded-md border border-yellow-400 bg-yellow-50 p-3 text-sm">
+            <p className="mb-2">Your payment isn&apos;t complete yet.</p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={placing || verifying}
+                onClick={() => {
+                  setPlacing(true);
+                  openCheckout(session.orderId, session.payment);
+                }}
+                className="flex-1 cursor-pointer rounded-md bg-blue-600 py-3 text-white disabled:opacity-50"
+              >
+                {verifying ? "Confirming payment..." : "Pay now"}
+              </button>
+              <button
+                type="button"
+                disabled={verifying}
+                onClick={() => setSession(null)}
+                className="rounded-md cursor-pointer border px-3"
+              >
+                Edit order
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={handlePlace}
+              disabled={!canPlace || placing}
+              className="mt-4 w-full rounded-md bg-blue-600 py-3 font-medium text-white disabled:bg-slate-400 cursor-pointer"
+            >
+              {placing
+                ? "Please wait..."
+                : paymentMethod === "online"
+                  ? "Pay online"
+                  : "Place order"}
+            </button>
+            <p className="mt-2 text-xs text-slate-500">
+              {!canPlace
+                ? "Fill in the details to continue."
+                : paymentMethod === "online"
+                  ? "You'll pay securely with UPI, card or netbanking."
+                  : "You'll pay in cash when you receive or collect your order."}
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

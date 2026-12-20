@@ -14,6 +14,7 @@ const STATUS_TEXT: Record<string, string> = {
   completed: "Completed",
   rejected: "Rejected",
   cancelled: "Cancelled",
+  awaiting_payment: "Waiting for your payment to complete",
 };
 
 const TYPE_TEXT: Record<string, string> = {
@@ -65,9 +66,11 @@ export default async function ConfirmationPage({
           <p className="text-slate-600">Phone: {maskedPhone}</p>
           <p className="text-slate-600">
             Payment:{" "}
-            {order.payment_method === "cod"
-              ? "pay when you receive it"
-              : "online"}
+            {order.payment_status === "paid"
+              ? "paid online"
+              : order.payment_method === "cod"
+                ? "pay when you receive it"
+                : "waiting for payment"}
           </p>
         </div>
 

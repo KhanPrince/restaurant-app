@@ -1,6 +1,7 @@
 import type { OrderType } from "@/src/lib/quote";
 
 export type OrderStatus =
+  | "awaiting_payment"
   | "pending"
   | "accepted"
   | "preparing"

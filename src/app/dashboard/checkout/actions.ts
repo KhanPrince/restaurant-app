@@ -1,5 +1,6 @@
 "use server";
 
+import { razorpay, verifyPaymentSignature } from "@/src/lib/razorpay";
 import { redirect } from "next/navigation";
 import { computeQuote, type Quote, type QuoteInput } from "@/src/lib/quote";
 import { supabaseAdmin } from "@/src/lib/supabase-admin";
@@ -9,15 +10,24 @@ export async function getQuote(input: QuoteInput): Promise<Quote> {
   return computeQuote(input);
 }
 
+export type PaymentMethod = "cod" | "online";
+
 export type PlaceOrderInput = QuoteInput & {
   name: string;
   address: string;
   tableNumber: string;
   notes: string;
+  paymentMethod: PaymentMethod;
+};
+
+export type PaymentSession = {
+  keyId: string;
+  razorpayOrderId: string;
+  amount: number; // in paise
 };
 
 export type PlaceOrderResult =
-  | { ok: true; orderId: string }
+  | { ok: true; orderId: string; payment?: PaymentSession }
   | { ok: false; error: string };
 
 export async function placeOrder(
@@ -38,9 +48,12 @@ export async function placeOrder(
   if (notes.length > 200) {
     return { ok: false, error: "Notes are too long." };
   }
+  if (input.paymentMethod !== "cod" && input.paymentMethod !== "online") {
+    return { ok: false, error: "Choose payment method." };
+  }
   if (
     input.orderType === "delivery" &&
-    (address.length < 5 || address.length > 300)
+    (address.length < 5 || address.length > 100)
   ) {
     return { ok: false, error: "Please enter your delivery address." };
   }
@@ -55,6 +68,12 @@ export async function placeOrder(
   const quote = await computeQuote(input);
   if (!quote.ok) return { ok: false, error: quote.error };
   if (quote.promoError) return { ok: false, error: quote.promoError };
+  if (input.paymentMethod === "online" && quote.total < 1) {
+    return {
+      ok: false,
+      error: "There is nothing to pay online for this order.",
+    };
+  }
 
   // 3. Look up the customer and check the block flag.
   const { data: customer, error: customerError } = await supabaseAdmin
@@ -85,7 +104,8 @@ export async function placeOrder(
       address: input.orderType === "delivery" ? address : "",
       table_number: input.orderType === "dine_in" ? tableNumber : "",
       notes,
-      payment_method: "cod", // online payment arrives in Phase 6
+      payment_method: input.paymentMethod,
+      status: input.paymentMethod === "online" ? "awaiting_payment" : "pending",
       promo_code: quote.promoCode ?? "",
       subtotal: quote.subtotal,
       discount: quote.discount,
@@ -121,5 +141,124 @@ export async function placeOrder(
   }
   // Best effort: remember the latest name for the admin customers page.
   await supabaseAdmin.from("customers").update({ name }).eq("id", customer.id);
+  if (input.paymentMethod === "online") {
+    const amount = Math.round(quote.total * 100); // rupees -> paise
+    try {
+      const rzpOrder = await razorpay.orders.create({
+        amount,
+        currency: "INR",
+        receipt: orderId as string,
+      });
+
+      const { error: linkError } = await supabaseAdmin
+        .from("orders")
+        .update({ razorpay_order_id: rzpOrder.id })
+        .eq("id", orderId);
+      if (linkError) throw linkError;
+
+      return {
+        ok: true,
+        orderId: orderId as string,
+        payment: {
+          keyId: process.env.RAZORPAY_KEY_ID!,
+          razorpayOrderId: rzpOrder.id,
+          amount,
+        },
+      };
+    } catch (e) {
+      console.error(e);
+      // Don't leave an unpayable order behind.
+      await supabaseAdmin
+        .from("orders")
+        .update({ status: "cancelled" })
+        .eq("id", orderId);
+      return {
+        ok: false,
+        error: "Could not start the payment. Please try again.",
+      };
+    }
+  }
+
   return { ok: true, orderId: orderId as string };
+}
+
+export async function verifyPayment(input: {
+  orderId: string;
+  paymentId: string;
+  signature: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const phone = await getCustomerPhone();
+  if (!phone)
+    return { ok: false, error: "Your session expired. Please try again." };
+
+  const UUID =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const { orderId, paymentId, signature } = input;
+  if (
+    !UUID.test(orderId) ||
+    typeof paymentId !== "string" ||
+    paymentId.length > 100 ||
+    typeof signature !== "string" ||
+    signature.length > 200
+  ) {
+    return { ok: false, error: "Invalid payment details." };
+  }
+
+  const { data: order } = await supabaseAdmin
+    .from("orders")
+    .select(
+      "id, status, phone, payment_method, razorpay_order_id, razorpay_payment_id",
+    )
+    .eq("id", orderId)
+    .maybeSingle();
+
+  if (
+    !order ||
+    order.phone !== phone ||
+    order.payment_method !== "online" ||
+    !order.razorpay_order_id
+  ) {
+    return { ok: false, error: "Order not found." };
+  }
+
+  // Already confirmed, for example by the webhook in the next step.
+  if (order.status !== "awaiting_payment") {
+    return order.razorpay_payment_id === paymentId
+      ? { ok: true }
+      : {
+          ok: false,
+          error:
+            "This order can't accept that payment. Please contact the restaurant.",
+        };
+  }
+
+  // IMPORTANT: verify against the Razorpay order id WE stored,
+  // never one sent by the browser.
+  if (!verifyPaymentSignature(order.razorpay_order_id, paymentId, signature)) {
+    return {
+      ok: false,
+      error: "We couldn't verify the payment. Please contact the restaurant.",
+    };
+  }
+
+  const { error } = await supabaseAdmin
+    .from("orders")
+    .update({
+      status: "pending",
+      payment_status: "paid",
+      razorpay_payment_id: paymentId,
+    })
+    .eq("id", order.id)
+    .eq("status", "awaiting_payment"); // only if nobody got there first
+
+  if (error) {
+    console.error(error);
+    return {
+      ok: false,
+      error:
+        "Payment received, but we couldn't update your order. Please contact the restaurant.",
+    };
+  }
+
+  return { ok: true };
 }
