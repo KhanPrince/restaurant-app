@@ -9,7 +9,8 @@ export type OrderStatus =
   | "out_for_delivery"
   | "completed"
   | "rejected"
-  | "cancelled";
+  | "cancelled"
+  | "expired";
 
 export const ACTIVE_STATUSES: OrderStatus[] = [
   "pending",

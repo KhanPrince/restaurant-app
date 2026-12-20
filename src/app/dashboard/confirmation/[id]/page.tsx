@@ -15,6 +15,7 @@ const STATUS_TEXT: Record<string, string> = {
   rejected: "Rejected",
   cancelled: "Cancelled",
   awaiting_payment: "Waiting for your payment to complete",
+  expired: "Expired, because the payment wasn't completed",
 };
 
 const TYPE_TEXT: Record<string, string> = {

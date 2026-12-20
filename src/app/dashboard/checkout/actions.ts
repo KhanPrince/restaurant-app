@@ -93,6 +93,21 @@ export async function placeOrder(
       error: "Sorry, we can't take orders from this number.",
     };
   }
+  if (input.paymentMethod === "online") {
+    const { count } = await supabaseAdmin
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("customer_id", customer.id)
+      .eq("status", "awaiting_payment");
+
+    if ((count ?? 0) >= 3) {
+      return {
+        ok: false,
+        error:
+          "You have unfinished payments. Please complete them or try again in a few minutes.",
+      };
+    }
+  }
 
   // 4. Save the order and its lines in one transaction.
   const { data: orderId, error } = await supabaseAdmin.rpc("create_order", {
@@ -223,13 +238,33 @@ export async function verifyPayment(input: {
 
   // Already confirmed, for example by the webhook in the next step.
   if (order.status !== "awaiting_payment") {
-    return order.razorpay_payment_id === paymentId
-      ? { ok: true }
-      : {
-          ok: false,
-          error:
-            "This order can't accept that payment. Please contact the restaurant.",
-        };
+    if (order.razorpay_payment_id === paymentId) return { ok: true };
+
+    // A genuine payment that arrived after the order expired:
+    // record it so staff can refund it.
+    if (
+      order.status === "expired" &&
+      verifyPaymentSignature(order.razorpay_order_id, paymentId, signature)
+    ) {
+      await supabaseAdmin
+        .from("orders")
+        .update({ payment_status: "paid", razorpay_payment_id: paymentId })
+        .eq("id", order.id)
+        .eq("status", "expired")
+        .is("razorpay_payment_id", null);
+
+      return {
+        ok: false,
+        error:
+          "Your payment arrived after this order expired. It will be refunded. Please place the order again.",
+      };
+    }
+
+    return {
+      ok: false,
+      error:
+        "This order can't accept that payment. Please contact the restaurant.",
+    };
   }
 
   // IMPORTANT: verify against the Razorpay order id WE stored,

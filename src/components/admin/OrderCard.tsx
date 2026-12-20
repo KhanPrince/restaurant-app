@@ -40,6 +40,8 @@ export default function OrderCard({ order }: { order: KitchenOrder }) {
   );
 
   const actions = nextActions(order.status, order.order_type);
+  const paidOnline =
+    order.payment_method === "online" && order.payment_status === "paid";
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     // Which button was clicked?
@@ -48,7 +50,13 @@ export default function OrderCard({ order }: { order: KitchenOrder }) {
     const action = actions.find((a) => a.to === submitter?.value);
     if (
       action?.danger &&
-      !window.confirm(`${action.label} order #${order.order_number}?`)
+      !window.confirm(
+        `${action.label} order #${order.order_number}?${
+          paidOnline
+            ? "\n\nThis order is already paid online. You will need to refund the customer afterwards."
+            : ""
+        }`,
+      )
     ) {
       e.preventDefault();
     }

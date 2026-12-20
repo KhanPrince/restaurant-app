@@ -8,6 +8,7 @@ import {
   type OrderStatus,
 } from "@/src/lib/order-status";
 import type { OrderType } from "@/src/lib/quote";
+import RefundRow, { RefundOrder } from "@/src/components/admin/RefundRow";
 
 type FinishedOrder = {
   id: string;
@@ -22,7 +23,7 @@ type FinishedOrder = {
 export default async function AdminOrdersPage() {
   const supabase = await createClient();
 
-  const [activeRes, finishedRes] = await Promise.all([
+  const [activeRes, finishedRes,refundRes] = await Promise.all([
     supabase
       .from("orders")
       .select(
@@ -38,6 +39,13 @@ export default async function AdminOrdersPage() {
       .in("status", ["completed", "rejected", "cancelled"])
       .order("created_at", { ascending: false })
       .limit(15),
+    supabase
+      .from("orders")
+      .select("id, order_number, customer_name, phone, status, total")
+      .eq("payment_method", "online")
+      .eq("payment_status", "paid")
+      .in("status", ["expired", "cancelled", "rejected"])
+      .order("created_at", { ascending: false }),
   ]);
 
   if (activeRes.error || finishedRes.error) {
@@ -50,6 +58,20 @@ export default async function AdminOrdersPage() {
   return (
     <div className="bg-gray-300 p-3 rounded-xl text-slate-600">
       <h1 className="mb-4 text-xl">Orders</h1>
+      {(refundRes.data ?? []).length > 0 && (
+  <section className="mb-6 max-w-3xl rounded-xl border border-red-300 bg-red-50">
+    <h2 className="p-3 font-medium text-red-800">
+      Needs a refund ({refundRes.data!.length})
+    </h2>
+    <ul className="divide-y bg-white">
+      {(refundRes.data as RefundOrder[]).map((o) => (
+        <li key={o.id}>
+          <RefundRow order={o} />
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
       <OrdersBoard
         orders={(activeRes.data ?? []) as unknown as KitchenOrder[]}
       />
