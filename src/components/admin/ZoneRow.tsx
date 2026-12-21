@@ -26,7 +26,9 @@ export default function ZoneRow({ zone }: { zone: DeliveryZone }) {
     if (!ok) e.preventDefault();
   }
   function handleDeleteSubmit(e: React.FormEvent<HTMLFormElement>) {
-    const ok = window.confirm(`Delete "${zone.name}"? This cannot be undone.`);
+    if (!window.confirm(`Delete "${zone.name}"? This cannot be undone.`)) {
+      e.preventDefault();
+    }
   }
   return (
     <div className="w-full flex flex-1 flex-col flex-wrap items-center gap-2 text-slate-600 border rounded-xl">
