@@ -2,7 +2,6 @@
 
 import { addZone } from "@/src/app/admin/delivery/actions";
 import { UpdateState } from "@/src/app/admin/menu/actions";
-import { DeliveryZone } from "@/src/types";
 import { useActionState } from "react";
 
 export default function AddZoneForm() {
@@ -15,22 +14,17 @@ export default function AddZoneForm() {
     <form
       id="add-zone-form"
       action={formAction}
-      className="grid flex-1  items-center gap-2 lg:gap-x-10 lg:grid-cols-2 mb-4   rounded-xl border bg-white p-4"
+      className="grid flex-1  items-center gap-2 lg:gap-x-10 lg:grid-cols-2 mb-4     text-slate-600  p-4 rounded-xl border-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md"
     >
       <label className="flex items-center justify-between  text-sm">
         name
         <input
           name="name"
-          type="string"
+          type="text"
           required
           maxLength={40}
           className="w-48 rounded border p-2 text-sm"
         />
-      </label>
-
-      <label className="flex items-center gap-1  text-sm">
-        <input name="is_active" type="checkbox" required />
-        Active
       </label>
 
       <label className="flex items-center justify-between  text-sm">
@@ -38,6 +32,7 @@ export default function AddZoneForm() {
         <input
           name="fee"
           type="number"
+          min={0}
           required
           className="w-32 rounded border p-2 text-sm"
         />
@@ -47,6 +42,7 @@ export default function AddZoneForm() {
         <input
           name="max_km"
           type="number"
+          step={0.1}
           required
           max={100}
           className="w-32 rounded border p-2 text-sm"
@@ -57,6 +53,7 @@ export default function AddZoneForm() {
         <input
           name="min_order"
           type="number"
+          min={0}
           required
           className="w-32 rounded border p-2 text-sm"
         />
@@ -71,7 +68,7 @@ export default function AddZoneForm() {
 
       {state && (
         <p
-          className={` px-2 w-auto rounded-xl text-sm ${state.ok ? "bg-green-100 text-green-700" : " bg-red-100 text-red-600"}`}
+          className={` px-2 w-auto rounded-xl text-sm ${state.ok ? " text-green-700" : "  text-red-600"}`}
         >
           {state.message}
         </p>

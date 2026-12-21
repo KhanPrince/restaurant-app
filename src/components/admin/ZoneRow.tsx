@@ -31,7 +31,7 @@ export default function ZoneRow({ zone }: { zone: DeliveryZone }) {
     }
   }
   return (
-    <div className="w-full flex flex-1 flex-col flex-wrap items-center gap-2 text-slate-600 border rounded-xl">
+    <div className="w-full flex flex-1 flex-col flex-wrap items-center gap-2 text-slate-600 bg-white  rounded-xl">
       <form
         id={`update-form-${zone.id}`}
         action={updateAction}
@@ -44,7 +44,7 @@ export default function ZoneRow({ zone }: { zone: DeliveryZone }) {
           <input
             name="name"
             defaultValue={zone.name ?? ""}
-            type="string"
+            type="text"
             className="w-48 rounded border p-2 text-sm"
           />
         </label>
@@ -64,6 +64,7 @@ export default function ZoneRow({ zone }: { zone: DeliveryZone }) {
             name="fee"
             defaultValue={zone.fee ?? ""}
             type="number"
+            min={0}
             className="w-32 rounded border p-2 text-sm"
           />
         </label>
@@ -73,7 +74,8 @@ export default function ZoneRow({ zone }: { zone: DeliveryZone }) {
             name="max_km"
             defaultValue={zone.max_km ?? ""}
             type="number"
-            max={20}
+            step={0.1}
+            max={100}
             className="w-32 rounded border p-2 text-sm"
           />
         </label>
@@ -83,6 +85,7 @@ export default function ZoneRow({ zone }: { zone: DeliveryZone }) {
             name="min_order"
             defaultValue={zone.min_order ?? ""}
             type="number"
+            min={0}
             className="w-32 rounded border p-2 text-sm"
           />
         </label>
@@ -105,7 +108,7 @@ export default function ZoneRow({ zone }: { zone: DeliveryZone }) {
         <button
           type="submit"
           disabled={isPending}
-          className=" order-1 md:order-2 w-full rounded-md bg-red-600 px-auto py-2  text-white hover:cursor-pointer disabled:opacity-50"
+          className=" order-1 md:order-2 w-full rounded-md bg-red-600  py-2  text-white hover:cursor-pointer disabled:opacity-50"
         >
           {isDeleting ? "Deleting..." : "Delete"}
         </button>

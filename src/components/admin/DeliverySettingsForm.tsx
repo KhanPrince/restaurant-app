@@ -18,7 +18,7 @@ export default function DeliverySettingsForm({
   return (
     <form
       action={formAction}
-      className="grid flex-1  items-center gap-2 lg:gap-x-10 lg:grid-cols-2 mb-4   rounded-xl border bg-white p-4"
+      className="grid flex-1  items-center gap-2 lg:gap-x-10 lg:grid-cols-2 mb-4    text-slate-600  p-4 rounded-xl border-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md"
     >
       <div className="md:col-span-2">
         <p className="mb-1 text-md font-medium">Restaurant location</p>

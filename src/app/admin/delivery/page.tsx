@@ -27,7 +27,7 @@ export default async function AdminDeliveryPage() {
   const zones = (zonesRes.data ?? []) as DeliveryZone[];
 
   return (
-    <div className="text-slate-600 bg-gray-300 p-3 rounded-xl mt-0">
+    <div className=" ">
       <h1 className="mb-4 text-xl">Delivery</h1>
       <DeliverySettingsForm settings={settingsRes.data as RestaurantSettings} />
 
@@ -37,14 +37,19 @@ export default async function AdminDeliveryPage() {
         is charged by the smallest zone that covers them.
       </p>
       <AddZoneForm />
-      <ul className=" divide-y   bg-white overflow-hidden rounded-xl">
+      <ul className="grid list-none grid-cols-1 gap-4 p-0 ">
         {zones.map((z) => (
-          <li key={z.id}>
+          <li
+            key={z.id}
+            className="rounded-xl border-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md"
+          >
             <ZoneRow zone={z} />
           </li>
         ))}
         {zones.length === 0 && (
-          <li className="p-3 text-sm text-slate-400">No zones yet.</li>
+          <li className="rounded-xl border-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md">
+            No zones yet.
+          </li>
         )}
       </ul>
     </div>
