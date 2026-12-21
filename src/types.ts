@@ -24,3 +24,18 @@ export type Topping = {
   price: number;
   is_available: boolean;
 };
+export type DeliveryZone = {
+  id: number;
+  name: string;
+  max_km: number;
+  fee: number;
+  min_order: number;
+  is_active: boolean;
+};
+
+export type RestaurantSettings = {
+  delivery_enabled: boolean;
+  latitude: number | null;
+  longitude: number | null;
+  free_delivery_over: number | null;
+};
