@@ -37,7 +37,7 @@ export default function CustomerRow({
     <form
       action={formAction}
       onSubmit={handleSubmit}
-      className="flex flex-wrap items-center gap-3 p-3"
+      className=" w-full  grid items-center  grid-cols-2 md:grid-cols-4 gap-4 p-2 rounded-xl border-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md"
     >
       <input type="hidden" name="id" value={customer.id} />
       {/* The value we want AFTER the click */}
@@ -47,7 +47,7 @@ export default function CustomerRow({
         value={String(!customer.is_blocked)}
       />
 
-      <div className="w-56">
+      <div className=" ">
         <p className="font-medium">{customer.name ?? "No name yet"}</p>
         <p className="text-sm text-slate-500">{customer.phone}</p>
       </div>
@@ -71,7 +71,7 @@ export default function CustomerRow({
 
       <button
         disabled={isPending}
-        className={`rounded-xl cursor-pointer px-3 py-1 text-sm text-white disabled:opacity-50 ${
+        className={`rounded-md cursor-pointer px-3 py-2 text-sm text-white disabled:opacity-50 ${
           customer.is_blocked ? "bg-green-700" : "bg-red-600"
         }`}
       >

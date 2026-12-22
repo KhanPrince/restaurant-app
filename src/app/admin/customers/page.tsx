@@ -32,27 +32,27 @@ export default async function AdminCustomersPage({
 
   return (
     <main>
-      <div className="bg-gray-300 p-3 text-slate-600 rounded-xl max-w-md mx-auto">
-        <h1 className="mb-4 text-xl text-blue-600">Customers</h1>
+      <div className="  rounded-xl  mx-auto">
+        <h1 className="mb-4 text-xl ">Customers</h1>
 
-        <form action="/admin/customers" className="mb-4 flex  gap-2">
+        <form action="/admin/customers" className="flex gap-2">
           <input
             name="q"
             defaultValue={q ?? ""}
             placeholder="Search by phone number"
-            className="grow bg-white rounded border p-2 text-sm"
+            className="grow text-slate-600 mb-4  gap-2 rounded-md border-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md p-2 text-sm"
           />
-          <button className="rounded-md bg-white border px-3 text-sm">
+          <button className="text-slate-600 mb-4   gap-2 rounded-md border-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md px-3 text-sm">
             Search
           </button>
         </form>
 
         {customers.length === 0 ? (
-          <p className="text-sm text-slate-500">No customers found.</p>
+          <p className="text-sm ">No customers found.</p>
         ) : (
-          <ul className="max-w-4xl divide-y rounded-xl border bg-white">
+          <ul className="  grid gap-4 text-slate-600">
             {customers.map((c) => (
-              <li key={c.id}>
+              <li key={c.id} className="">
                 <CustomerRow customer={c} />
               </li>
             ))}

@@ -31,6 +31,9 @@ export type KitchenOrder = {
     quantity: number;
     toppings: { name: string }[];
   }[];
+  delivery_lat: number | null;
+  delivery_lng: number | null;
+  delivery_distance_km: number | null;
 };
 
 export default function OrderCard({ order }: { order: KitchenOrder }) {
@@ -69,10 +72,10 @@ export default function OrderCard({ order }: { order: KitchenOrder }) {
   });
 
   return (
-    <div className="rounded-xl border bg-white p-3 text-slate-600 text-sm shadow-sm">
+    <div className="rounded-xl border-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md text-slate-600 p-3">
       <div className="flex items-baseline justify-between">
         <p className="text-lg font-semibold">Order no: {order.order_number}</p>
-        <p className="text-slate-500">{time}</p>
+        <p className="">{time}</p>
       </div>
 
       <p className="mt-1 font-medium">
@@ -86,10 +89,25 @@ export default function OrderCard({ order }: { order: KitchenOrder }) {
         </a>
       </p>
       {order.address && <p className="text-slate-600">{order.address}</p>}
+      {order.delivery_lat !== null && order.delivery_lng !== null && (
+        <a
+          href={`https://www.google.com/maps?q=${order.delivery_lat},${order.delivery_lng}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-block text-blue-700 underline"
+        >
+          Open in Maps
+          {order.delivery_distance_km !== null &&
+            ` (${order.delivery_distance_km} km)`}
+        </a>
+      )}
 
-      <ul className="my-3 space-y-1 border-y py-2">
+      <ul className="grid list-none grid-cols-1 gap-6 p-0">
         {order.order_items.map((item) => (
-          <li key={item.id}>
+          <li
+            key={item.id}
+            className="border-b-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md  "
+          >
             <span className="font-medium">{item.quantity} ×</span> {item.name}
             {item.toppings.length > 0 && (
               <span className="block text-xs text-slate-500">

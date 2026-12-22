@@ -35,7 +35,10 @@ export default function ItemToppingsForm({
         )}
 
         {toppings.map((t) => (
-          <label key={t.id} className="flex items-center gap-2 text-sm">
+          <label
+            key={t.id}
+            className="flex items-center gap-2 text-sm border-b-2  border-slate-200   shadow-sm transition hover:shadow-md"
+          >
             <input
               type="checkbox"
               name="topping_id"

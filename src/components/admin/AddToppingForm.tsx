@@ -13,7 +13,7 @@ export default function AddToppingForm() {
   return (
     <form
       action={formAction}
-      className="mb-6 flex max-w-2xl flex-wrap items-center gap-3 rounded-xl border bg-white p-3"
+      className="mb-6 flex  flex-wrap items-center gap-3    p-3 rounded-xl border-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md"
     >
       <input
         name="name"

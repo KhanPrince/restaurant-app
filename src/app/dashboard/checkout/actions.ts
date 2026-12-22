@@ -68,6 +68,7 @@ export async function placeOrder(
   const quote = await computeQuote(input);
   if (!quote.ok) return { ok: false, error: quote.error };
   if (quote.promoError) return { ok: false, error: quote.promoError };
+  if (quote.deliveryProblem) return { ok: false, error: quote.deliveryProblem };
   if (input.paymentMethod === "online" && quote.total < 1) {
     return {
       ok: false,
@@ -93,6 +94,7 @@ export async function placeOrder(
       error: "Sorry, we can't take orders from this number.",
     };
   }
+
   if (input.paymentMethod === "online") {
     const { count } = await supabaseAdmin
       .from("orders")
@@ -156,6 +158,21 @@ export async function placeOrder(
   }
   // Best effort: remember the latest name for the admin customers page.
   await supabaseAdmin.from("customers").update({ name }).eq("id", customer.id);
+  // Best effort: the kitchen's map link. A failure here shouldn't lose the order.
+  if (input.orderType === "delivery" && input.location) {
+    const { error: locError } = await supabaseAdmin
+      .from("orders")
+      .update({
+        delivery_lat: input.location.lat,
+        delivery_lng: input.location.lng,
+        delivery_distance_km:
+          quote.distanceKm === null
+            ? null
+            : Math.round(quote.distanceKm * 100) / 100,
+      })
+      .eq("id", orderId);
+    if (locError) console.error(locError);
+  }
   if (input.paymentMethod === "online") {
     const amount = Math.round(quote.total * 100); // rupees -> paise
     try {

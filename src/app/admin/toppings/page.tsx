@@ -16,9 +16,12 @@ export default async function AdminToppingsPage() {
     <div>
       <h1 className="mb-4 text-xl">Toppings</h1>
       <AddToppingForm />
-      <ul className="max-w-2xl divide-y rounded-xl border bg-white">
+      <ul className=" grid list-none grid-cols-1 gap-4 p-0  ">
         {(data as Topping[]).map((t) => (
-          <li key={t.id}>
+          <li
+            key={t.id}
+            className="rounded-xl border-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md"
+          >
             <EditToppingRow topping={t} />
           </li>
         ))}

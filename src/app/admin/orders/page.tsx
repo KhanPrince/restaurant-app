@@ -23,11 +23,12 @@ type FinishedOrder = {
 export default async function AdminOrdersPage() {
   const supabase = await createClient();
 
-  const [activeRes, finishedRes,refundRes] = await Promise.all([
+  const [activeRes, finishedRes, refundRes] = await Promise.all([
     supabase
       .from("orders")
+
       .select(
-        "id, order_number, customer_name, phone, order_type, address, table_number, notes, status, payment_method, payment_status, total, created_at, order_items(id, name, quantity, toppings)",
+        "id, order_number, customer_name, phone, order_type, address, table_number, notes, status, payment_method, payment_status, total, created_at, order_items(id, name, quantity, toppings ), delivery_lat, delivery_lng, delivery_distance_km",
       )
       .in("status", ACTIVE_STATUSES)
       .order("created_at", { ascending: true }),
@@ -56,33 +57,39 @@ export default async function AdminOrdersPage() {
   const finished = (finishedRes.data ?? []) as FinishedOrder[];
 
   return (
-    <div className="bg-gray-300 p-3 rounded-xl text-slate-600">
+    <div className="  ">
       <h1 className="mb-4 text-xl">Orders</h1>
       {(refundRes.data ?? []).length > 0 && (
-  <section className="mb-6 max-w-3xl rounded-xl border border-red-300 bg-red-50">
-    <h2 className="p-3 font-medium text-red-800">
-      Needs a refund ({refundRes.data!.length})
-    </h2>
-    <ul className="divide-y bg-white">
-      {(refundRes.data as RefundOrder[]).map((o) => (
-        <li key={o.id}>
-          <RefundRow order={o} />
-        </li>
-      ))}
-    </ul>
-  </section>
-)}
+        <section className="mb-4 text-slate-600  border-red-300 rounded-xl border-2 overflow-hidden  bg-red-50  shadow-sm transition hover:shadow-md ">
+          <h2 className="p-3 font-medium bg-red-50 text-red-800">
+            Needs a refund ({refundRes.data!.length})
+          </h2>
+          <ul className="  grid list-none grid-cols-1 gap-2 p-0">
+            {(refundRes.data as RefundOrder[]).map((o) => (
+              <li
+                key={o.id}
+                className=" border-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md"
+              >
+                <RefundRow order={o} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <OrdersBoard
         orders={(activeRes.data ?? []) as unknown as KitchenOrder[]}
       />
 
-      <details className="mt-8 max-w-3xl rounded-xl border bg-white">
-        <summary className="cursor-pointer p-3 font-medium">
+      <details className="mt-8 border-2 text-slate-600 rounded-xl overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md">
+        <summary className="cursor-pointer p-3 font-medium border-b-2 overflow-hidden border-slate-200   shadow-sm transition hover:shadow-md">
           Recently finished ({finished.length})
         </summary>
-        <ul className="divide-y text-sm">
+        <ul className="grid list-none grid-cols-1 gap-4 p-0 text-sm">
           {finished.map((o) => (
-            <li key={o.id} className="flex flex-wrap items-center gap-3 p-3">
+            <li
+              key={o.id}
+              className="flex items-center p-1  border-b-2 overflow-hidden border-slate-200   shadow-sm transition hover:shadow-md"
+            >
               <span className="w-14 font-semibold">#{o.order_number}</span>
               <span className="grow">
                 {o.customer_name} · {TYPE_LABEL[o.order_type]}

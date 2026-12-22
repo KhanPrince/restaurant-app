@@ -1,5 +1,6 @@
 "use client";
 
+import { MapPinIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/src/lib/cart-context";
@@ -39,6 +40,12 @@ export default function CheckoutForm({ phone }: { phone: string }) {
 
   const [placing, setPlacing] = useState(false);
   const [placeError, setPlaceError] = useState("");
+
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
+    null,
+  );
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
   // razorpay
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [session, setSession] = useState<{
@@ -59,6 +66,7 @@ export default function CheckoutForm({ phone }: { phone: string }) {
         quantity,
       })),
       orderType,
+      location,
       promoCode: appliedPromo,
       tip: 0, // the tip doesn't change any other price; added below
     }).then((result) => {
@@ -68,7 +76,7 @@ export default function CheckoutForm({ phone }: { phone: string }) {
     return () => {
       cancelled = true; // ignore answers that arrive too late
     };
-  }, [loaded, lines, orderType, appliedPromo]);
+  }, [loaded, lines, orderType, appliedPromo, location]);
 
   if (!loaded) return <p>Loading...</p>;
   if (lines.length === 0) {
@@ -86,10 +94,12 @@ export default function CheckoutForm({ phone }: { phone: string }) {
 
   const detailsOk =
     name.trim().length >= 2 &&
-    (orderType !== "delivery" || address.trim().length >= 5) &&
+    (orderType !== "delivery" ||
+      (address.trim().length >= 5 && location !== null)) &&
     (orderType !== "dine_in" || tableNumber.trim().length > 0);
   const promoOk = !(appliedPromo && quote?.ok && quote.promoError);
-  const canPlace = !!quote?.ok && detailsOk && promoOk;
+  const deliveryOk = !(quote?.ok && quote.deliveryProblem);
+  const canPlace = !!quote?.ok && detailsOk && promoOk && deliveryOk;
 
   async function openCheckout(orderId: string, payment: PaymentSession) {
     const ready = await loadRazorpay();
@@ -135,6 +145,35 @@ export default function CheckoutForm({ phone }: { phone: string }) {
     rzp.open();
   }
 
+  function shareLocation() {
+    if (!("geolocation" in navigator)) {
+      setLocationError(
+        "Your browser can't share its location. Please choose pickup.",
+      );
+      return;
+    }
+    setLocating(true);
+    setLocationError("");
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLocating(false);
+      },
+      (err) => {
+        setLocating(false);
+        setLocationError(
+          err.code === err.PERMISSION_DENIED
+            ? "Location permission was denied. Allow it in your browser settings, or choose pickup."
+            : err.code === err.TIMEOUT
+              ? "Finding your location took too long. Please try again."
+              : "We couldn't find your location. Try again, or choose pickup.",
+        );
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+    );
+  }
+
   async function handlePlace() {
     setPlacing(true);
     setPlaceError("");
@@ -153,6 +192,7 @@ export default function CheckoutForm({ phone }: { phone: string }) {
       tableNumber,
       notes,
       paymentMethod,
+      location,
     });
 
     if (!result.ok) {
@@ -173,56 +213,86 @@ export default function CheckoutForm({ phone }: { phone: string }) {
   return (
     <div className="grid max-w-4xl gap-8 md:grid-cols-2">
       {/* ---------- left: details ---------- */}
-      <div className="space-y-5">
+      <div className="flex flex-col gap-4">
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">Payment</legend>
+          <legend className="mb-2 text-sm font-medium">Order Type</legend>
           <div className="flex gap-2">
-            {(
-              [
-                { value: "cod", label: "Cash" },
-                { value: "online", label: "Pay online" },
-              ] as const
-            ).map((m) => (
+            {TYPES.map((t) => (
               <label
-                key={m.value}
-                className={`flex-1 cursor-pointer rounded-md border py-3 text-center text-base ${
-                  paymentMethod === m.value
+                key={t.value}
+                className={`flex-1 cursor-pointer rounded-md border py-2 text-center text-sm ${
+                  orderType === t.value
                     ? "border-blue-600 bg-blue-50 font-medium"
                     : ""
                 }`}
               >
                 <input
                   type="radio"
-                  name="paymentMethod"
-                  value={m.value}
-                  checked={paymentMethod === m.value}
-                  onChange={() => setPaymentMethod(m.value)}
+                  name="orderType"
+                  value={t.value}
+                  checked={orderType === t.value}
+                  onChange={() => setOrderType(t.value)}
                   className="sr-only"
                 />
-                {m.label}
+                {t.label}
               </label>
             ))}
           </div>
         </fieldset>
 
-        <div className="space-y-3">
+        <div className="flex flex-col gap-2">
           <p className="text-sm text-slate-600">Phone: {phone}</p>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
             maxLength={60}
-            className="w-full rounded border p-2"
+            className="w-full rounded border p-1"
           />
           {orderType === "delivery" && (
-            <textarea
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="Delivery address"
-              maxLength={300}
-              rows={2}
-              className="w-full rounded border p-2"
-            />
+            <div>
+              <textarea
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Delivery address"
+                maxLength={300}
+                rows={2}
+                className="w-full rounded border p-1"
+              />
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={shareLocation}
+                  disabled={locating}
+                  className="w-full rounded-md border hover:cursor-pointer text-base disabled:opacity-50"
+                >
+                  <span className=" flex flex-row justify-center-safe items-center text-sm">
+                    <MapPinIcon className="h-8 w-4 mr-2" />
+                    {locating
+                      ? "Finding your location..."
+                      : location
+                        ? "Location shared ✓ (tap to update)"
+                        : "Use my current location"}
+                  </span>
+                </button>
+                {locationError && (
+                  <p className="text-sm text-red-600">{locationError}</p>
+                )}
+                {quote?.ok && quote.deliveryProblem && location && (
+                  <p className="text-sm text-red-600">
+                    {quote.deliveryProblem}
+                  </p>
+                )}
+                {quote?.ok &&
+                  !quote.deliveryProblem &&
+                  quote.distanceKm !== null && (
+                    <p className="text-sm text-green-700">
+                      {quote.deliveryZone}, {quote.distanceKm.toFixed(1)} km
+                      away
+                    </p>
+                  )}
+              </div>
+            </div>
           )}
           {orderType === "dine_in" && (
             <input
@@ -230,7 +300,7 @@ export default function CheckoutForm({ phone }: { phone: string }) {
               onChange={(e) => setTableNumber(e.target.value)}
               placeholder="Table number max-10"
               maxLength={10}
-              className="w-full rounded border p-2"
+              className="w-full rounded border p-1"
             />
           )}
           <input
@@ -238,7 +308,7 @@ export default function CheckoutForm({ phone }: { phone: string }) {
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Notes for the kitchen (optional)"
             maxLength={200}
-            className="w-full rounded border p-2"
+            className="w-full rounded border p-1"
           />
         </div>
 
@@ -273,7 +343,7 @@ export default function CheckoutForm({ phone }: { phone: string }) {
 
         <div>
           <p className="mb-2 text-sm font-medium">Tip</p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 ">
             {TIP_PERCENTS.map((pct) => {
               const amount = Math.round((subtotal * pct) / 100);
               return (
@@ -281,16 +351,16 @@ export default function CheckoutForm({ phone }: { phone: string }) {
                   key={pct}
                   type="button"
                   onClick={() => setTip(amount)}
-                  className={`rounded-md border cursor-pointer px-3 py-1 text-sm ${
+                  className={`rounded-md border cursor-pointer px-2 py-1 text-sm ${
                     tip === amount ? "border-blue-600 bg-blue-50" : ""
                   }`}
                 >
-                  {pct === 0 ? "No tip" : `${pct}% =₹${amount}`}
+                  {pct === 0 ? "No tip" : `${pct}% = ₹${amount}`}
                 </button>
               );
             })}
             <label className="flex items-center gap-1 text-sm">
-              ₹
+              Tip Selected by You ₹
               <input
                 type="number"
                 min={0}
@@ -309,6 +379,37 @@ export default function CheckoutForm({ phone }: { phone: string }) {
             </label>
           </div>
         </div>
+        {/* new payment block */}
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium">Payment</legend>
+          <div className="flex gap-2">
+            {(
+              [
+                { value: "cod", label: "Cash" },
+                { value: "online", label: "Pay online" },
+              ] as const
+            ).map((m) => (
+              <label
+                key={m.value}
+                className={`flex-1 cursor-pointer rounded-md border py-2 text-center text-base ${
+                  paymentMethod === m.value
+                    ? "border-blue-600 bg-blue-50 font-medium"
+                    : ""
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value={m.value}
+                  checked={paymentMethod === m.value}
+                  onChange={() => setPaymentMethod(m.value)}
+                  className="sr-only"
+                />
+                {m.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
       </div>
 
       {/* ---------- right: summary ---------- */}
@@ -328,9 +429,12 @@ export default function CheckoutForm({ phone }: { phone: string }) {
 
         {quote?.ok && (
           <>
-            <ul className="space-y-2 text-sm">
+            <ul className="grid list-none grid-cols-1 gap-2 p-0 text-sm">
               {quote.lines.map((l, i) => (
-                <li key={i} className="flex justify-between gap-3">
+                <li
+                  key={i}
+                  className="flex justify-between gap-3  border-b-2 overflow-hidden border-slate-200 bg-white  shadow-sm transition hover:shadow-md"
+                >
                   <span>
                     {l.quantity} × {l.name}
                     {l.toppings.length > 0 && (
@@ -344,13 +448,18 @@ export default function CheckoutForm({ phone }: { phone: string }) {
               ))}
             </ul>
 
-            <dl className="mt-4 space-y-1 border-t pt-3 text-sm">
+            <dl className="mt-4  pt-3 text-sm">
               <Row label="Subtotal" value={`₹${quote.subtotal}`} />
               {quote.discount > 0 && (
                 <Row label="Promo discount" value={`−₹${quote.discount}`} />
               )}
-              {quote.deliveryFee > 0 && (
-                <Row label="Delivery fee" value={`₹${quote.deliveryFee}`} />
+              {orderType === "delivery" && !quote.deliveryProblem && (
+                <Row
+                  label={`Delivery${quote.deliveryZone ? ` (${quote.deliveryZone})` : ""}`}
+                  value={
+                    quote.deliveryFee > 0 ? `₹${quote.deliveryFee}` : "Free"
+                  }
+                />
               )}
               {tip > 0 && <Row label="Tip" value={`₹${tip}`} />}
               <div className="flex justify-between pt-2 text-base font-semibold">

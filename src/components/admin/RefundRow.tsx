@@ -33,7 +33,7 @@ export default function RefundRow({ order }: { order: RefundOrder }) {
     >
       <input type="hidden" name="id" value={order.id} />
       <span className="w-14 font-semibold">#{order.order_number}</span>
-      <span className="grow">
+      <span className="grow ">
         {order.customer_name} ·{" "}
         <a href={`tel:${order.phone}`} className="underline">
           {order.phone}
@@ -43,7 +43,7 @@ export default function RefundRow({ order }: { order: RefundOrder }) {
       <span>₹{order.total}</span>
       <button
         disabled={isPending}
-        className="rounded-md bg-red-600 px-3 py-2 text-white disabled:opacity-50"
+        className="rounded-xl bg-red-600 px-6 py-2 text-white disabled:opacity-50 hover:cursor-pointer"
       >
         {isPending ? "Refunding..." : "Refund"}
       </button>

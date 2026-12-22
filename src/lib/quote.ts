@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseAdmin } from "@/src/lib/supabase-admin";
-import { unitPrice, DELIVERY_FEE } from "@/src/lib/pricing";
+import { unitPrice } from "@/src/lib/pricing";
+import { priceDelivery, type DeliveryResult } from "@/src/lib/delivery";
 
 export type OrderType = "delivery" | "pickup" | "dine_in";
 
@@ -9,6 +10,7 @@ export type QuoteInput = {
   orderType: OrderType;
   promoCode: string;
   tip: number;
+  location: { lat: number; lng: number } | null;
 };
 
 export type QuoteLine = {
@@ -32,6 +34,9 @@ export type Quote =
       total: number;
       promoCode: string | null; // set only if the code was accepted
       promoError: string | null; // set if a code was typed but rejected
+      deliveryProblem: string | null; // set when delivery can't be offered
+      deliveryZone: string | null;
+      distanceKm: number | null;
     }
   | { ok: false; error: string };
 
@@ -51,6 +56,24 @@ export async function computeQuote(input: QuoteInput): Promise<Quote> {
   const tip = Number(input.tip);
   if (!Number.isInteger(tip) || tip < 0 || tip > 2000) {
     return { ok: false, error: "Tip must be a whole amount from 0 to 2000." };
+  }
+  // location validation
+  let location: { lat: number; lng: number } | null = null;
+  if (input.location !== null && input.location !== undefined) {
+    const { lat, lng } = input.location;
+    if (
+      typeof lat !== "number" ||
+      typeof lng !== "number" ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      return { ok: false, error: "Invalid location." };
+    }
+    location = { lat, lng };
   }
 
   for (const l of lines) {
@@ -174,8 +197,70 @@ export async function computeQuote(input: QuoteInput): Promise<Quote> {
   }
   discount = Math.min(discount, subtotal); // never discount below zero
 
-  // 5. Fees and total
-  const deliveryFee = orderType === "delivery" ? DELIVERY_FEE : 0;
+  // 5. Delivery
+  let deliveryFee = 0;
+  let deliveryProblem: string | null = null;
+  let deliveryZone: string | null = null;
+  let distanceKm: number | null = null;
+
+  if (orderType === "delivery") {
+    const amount = subtotal - discount;
+
+    const [settingsRes, zonesRes] = await Promise.all([
+      supabaseAdmin
+        .from("restaurant_settings")
+        .select("delivery_enabled, latitude, longitude, free_delivery_over")
+        .eq("id", 1)
+        .single(),
+      supabaseAdmin
+        .from("delivery_zones")
+        .select("name, max_km, fee, min_order, is_active"),
+    ]);
+
+    if (settingsRes.error || zonesRes.error) {
+      console.error(settingsRes.error, zonesRes.error);
+      return {
+        ok: false,
+        error: "Could not check delivery. Please try again.",
+      };
+    }
+
+    const s = settingsRes.data;
+
+    if (!s.delivery_enabled || s.latitude === null || s.longitude === null) {
+      deliveryProblem =
+        "We aren't taking delivery orders right now. Please choose pickup.";
+    } else if (!location) {
+      deliveryProblem =
+        "Share your location so we can check that we deliver to you.";
+    } else {
+      const result = priceDelivery({
+        enabled: true,
+        restaurant: { lat: Number(s.latitude), lng: Number(s.longitude) },
+        customer: location,
+        zones: (zonesRes.data ?? []).map((z) => ({
+          name: z.name,
+          max_km: Number(z.max_km),
+          fee: Number(z.fee),
+          min_order: Number(z.min_order),
+          is_active: z.is_active,
+        })),
+        amount,
+        freeOver:
+          s.free_delivery_over === null ? null : Number(s.free_delivery_over),
+      });
+
+      if (result.ok) {
+        deliveryFee = result.fee;
+        deliveryZone = result.zoneName;
+        distanceKm = result.distanceKm;
+      } else {
+        deliveryProblem = deliveryMessage(result, amount);
+        if ("distanceKm" in result) distanceKm = result.distanceKm;
+      }
+    }
+  }
+
   const total = subtotal - discount + deliveryFee + tip;
 
   return {
@@ -188,5 +273,26 @@ export async function computeQuote(input: QuoteInput): Promise<Quote> {
     total,
     promoCode,
     promoError,
+    deliveryProblem,
+    deliveryZone,
+    distanceKm,
   };
+}
+
+// message helper
+
+function deliveryMessage(
+  r: Exclude<DeliveryResult, { ok: true }>,
+  amount: number,
+): string {
+  switch (r.reason) {
+    case "delivery_off":
+      return "We aren't taking delivery orders right now. Please choose pickup.";
+    case "outside_area":
+      return r.maxKm === null
+        ? "Delivery isn't available right now. Please choose pickup."
+        : `Sorry, you're ${r.distanceKm.toFixed(1)} km away, outside our delivery area (up to ${r.maxKm} km). Please choose pickup.`;
+    case "below_minimum":
+      return `Delivery to your area (${r.zoneName}) needs an order of at least ₹${r.minOrder}. Add ₹${r.minOrder - amount} more, or choose pickup.`;
+  }
 }
