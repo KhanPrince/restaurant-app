@@ -2,6 +2,7 @@
 
 import {
   ClipboardDocumentListIcon,
+  ClockIcon,
   HomeIcon,
   PencilSquareIcon,
   PlusCircleIcon,
@@ -25,6 +26,7 @@ const links = [
   },
   { name: "Toppings", href: "/admin/toppings", icon: PlusCircleIcon },
   { name: "Customers", href: "/admin/customers", icon: UsersIcon },
+  { name: "Hours", href: "/admin/hours", icon: ClockIcon },
 ];
 
 export default function AdminNavLinks() {
