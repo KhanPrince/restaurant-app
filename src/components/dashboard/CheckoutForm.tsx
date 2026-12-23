@@ -69,9 +69,19 @@ export default function CheckoutForm({ phone }: { phone: string }) {
       location,
       promoCode: appliedPromo,
       tip: 0, // the tip doesn't change any other price; added below
-    }).then((result) => {
-      if (!cancelled) setQuote(result);
-    });
+    })
+      .then((result) => {
+        if (!cancelled) setQuote(result);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setQuote({
+            ok: false,
+            error:
+              "We couldn't calculate your total. Check your connection and try again.",
+          });
+        }
+      });
 
     return () => {
       cancelled = true; // ignore answers that arrive too late
@@ -99,7 +109,9 @@ export default function CheckoutForm({ phone }: { phone: string }) {
     (orderType !== "dine_in" || tableNumber.trim().length > 0);
   const promoOk = !(appliedPromo && quote?.ok && quote.promoError);
   const deliveryOk = !(quote?.ok && quote.deliveryProblem);
-  const canPlace = !!quote?.ok && detailsOk && promoOk && deliveryOk;
+  const closedOk = !(quote?.ok && quote.closedReason);
+  const canPlace =
+    !!quote?.ok && detailsOk && promoOk && deliveryOk && closedOk;
 
   async function openCheckout(orderId: string, payment: PaymentSession) {
     const ready = await loadRazorpay();
@@ -178,37 +190,42 @@ export default function CheckoutForm({ phone }: { phone: string }) {
     setPlacing(true);
     setPlaceError("");
 
-    const result = await placeOrder({
-      lines: lines.map(({ id, toppingIds, quantity }) => ({
-        id,
-        toppingIds,
-        quantity,
-      })),
-      orderType,
-      promoCode: appliedPromo,
-      tip,
-      name,
-      address,
-      tableNumber,
-      notes,
-      paymentMethod,
-      location,
-    });
+    try {
+      const result = await placeOrder({
+        lines: lines.map(({ id, toppingIds, quantity }) => ({
+          id,
+          toppingIds,
+          quantity,
+        })),
+        orderType,
+        promoCode: appliedPromo,
+        tip,
+        name,
+        address,
+        tableNumber,
+        notes,
+        paymentMethod,
+        location,
+      });
 
-    if (!result.ok) {
-      setPlaceError(result.error);
+      if (!result.ok) {
+        setPlaceError(result.error);
+        setPlacing(false);
+        return;
+      }
+
+      if (result.payment) {
+        setSession({ orderId: result.orderId, payment: result.payment });
+        await openCheckout(result.orderId, result.payment);
+        return;
+      }
+
+      router.push(`/dashboard/confirmation/${result.orderId}`);
+      clear();
+    } catch {
+      setPlaceError("Something went wrong. Please try again.");
       setPlacing(false);
-      return;
     }
-
-    if (result.payment) {
-      setSession({ orderId: result.orderId, payment: result.payment });
-      await openCheckout(result.orderId, result.payment);
-      return;
-    }
-
-    router.push(`/dashboard/confirmation/${result.orderId}`);
-    clear();
   }
   return (
     <div className="grid max-w-4xl gap-8 md:grid-cols-2">
@@ -415,6 +432,11 @@ export default function CheckoutForm({ phone }: { phone: string }) {
       {/* ---------- right: summary ---------- */}
       <div className="h-fit rounded-xl border md:mt-8 bg-white p-4">
         <h2 className="mb-3 font-medium">Order summary</h2>
+        {quote?.ok && quote.closedReason && (
+          <p className="mb-3 rounded border border-yellow-400 bg-yellow-50 p-2 text-sm">
+            {quote.closedReason}
+          </p>
+        )}
 
         {!quote && <p className="text-sm text-slate-500">Calculating...</p>}
 

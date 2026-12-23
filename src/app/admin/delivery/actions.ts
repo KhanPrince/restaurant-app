@@ -11,6 +11,11 @@ function num(value: FormDataEntryValue | null): number | null {
   const n = Number(text);
   return Number.isFinite(n) ? n : null;
 }
+function refresh() {
+  revalidatePath("/admin/delivery");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/order");
+}
 
 export async function saveSettings(
   _prev: UpdateState,
@@ -54,7 +59,7 @@ export async function saveSettings(
     return { ok: false, message: "Could not save. Try logging in again." };
   }
 
-  revalidatePath("/admin/delivery");
+  refresh();
   return { ok: true, message: "Saved ✓" };
 }
 
@@ -100,7 +105,7 @@ export async function addZone(
     return { ok: false, message: "Could not add the zone." };
   }
 
-  revalidatePath("/admin/delivery");
+  refresh();
   return { ok: true, message: "Zone added ✓" };
 }
 
@@ -131,7 +136,7 @@ export async function updateZone(
     return { ok: false, message: "Update failed. Try logging in again." };
   }
 
-  revalidatePath("/admin/delivery");
+  refresh();
   return { ok: true, message: "Saved ✓" };
 }
 
@@ -153,6 +158,6 @@ export async function deleteZone(
     return { ok: false, message: "Could not delete the zone." };
   }
 
-  revalidatePath("/admin/delivery");
+  refresh();
   return { ok: true, message: "Deleted ✓" };
 }

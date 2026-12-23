@@ -69,6 +69,7 @@ export async function placeOrder(
   if (!quote.ok) return { ok: false, error: quote.error };
   if (quote.promoError) return { ok: false, error: quote.promoError };
   if (quote.deliveryProblem) return { ok: false, error: quote.deliveryProblem };
+  if (quote.closedReason) return { ok: false, error: quote.closedReason };
   if (input.paymentMethod === "online" && quote.total < 1) {
     return {
       ok: false,

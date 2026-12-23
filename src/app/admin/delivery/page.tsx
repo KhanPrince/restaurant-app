@@ -29,6 +29,13 @@ export default async function AdminDeliveryPage() {
   return (
     <div className=" ">
       <h1 className="mb-4 text-xl">Delivery</h1>
+      {(settingsRes.data as RestaurantSettings).delivery_enabled &&
+        !zones.some((z) => z.is_active) && (
+          <p className="mb-4 max-w-2xl rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+            Delivery is switched on, but there are no active zones, so customers
+            can&apos;t order delivery. Add or activate a zone.
+          </p>
+        )}
       <DeliverySettingsForm settings={settingsRes.data as RestaurantSettings} />
 
       <h2 className="mb-2 font-medium">Delivery zones</h2>

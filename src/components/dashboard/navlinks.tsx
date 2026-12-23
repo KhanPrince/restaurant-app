@@ -4,6 +4,7 @@ import {
   UserGroupIcon,
   HomeIcon,
   DocumentDuplicateIcon,
+  MapPinIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -20,6 +21,7 @@ const links = [
     href: "/dashboard/reserve-table",
     icon: UserGroupIcon,
   },
+  { name: "Contact", href: "/dashboard/contact", icon: MapPinIcon },
 ];
 
 export default function NavLinks() {

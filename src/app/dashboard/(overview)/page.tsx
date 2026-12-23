@@ -2,6 +2,7 @@ import { roboto } from "@/src/components/fonts";
 import MenuList from "@/src/components/dashboard/MenuList";
 import { supabase } from "@/src/lib/supabase";
 import { Topping } from "@/src/types";
+import DeliveryNotice from "@/src/components/dashboard/DeliveryNotice";
 
 export default async function Page() {
   const [categoriesRes, itemsRes, toppingsRes, linksRes] = await Promise.all([
@@ -40,6 +41,7 @@ export default async function Page() {
       <h1 className={`${roboto.className} mb-4 text-xl md:text-2xl`}>
         Dashboard
       </h1>
+      <DeliveryNotice />
       <MenuList
         categories={categoriesRes.data ?? []}
         items={itemsRes.data ?? []}

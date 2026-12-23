@@ -2,6 +2,7 @@ import "server-only";
 import { supabaseAdmin } from "@/src/lib/supabase-admin";
 import { unitPrice } from "@/src/lib/pricing";
 import { priceDelivery, type DeliveryResult } from "@/src/lib/delivery";
+import { getRestaurantStatus } from "./restaurant-status";
 
 export type OrderType = "delivery" | "pickup" | "dine_in";
 
@@ -37,6 +38,7 @@ export type Quote =
       deliveryProblem: string | null; // set when delivery can't be offered
       deliveryZone: string | null;
       distanceKm: number | null;
+      closedReason: string | null;
     }
   | { ok: false; error: string };
 
@@ -88,6 +90,13 @@ export async function computeQuote(input: QuoteInput): Promise<Quote> {
     ) {
       return { ok: false, error: "Your cart contains invalid items." };
     }
+  }
+  const status = await getRestaurantStatus();
+  if (!status) {
+    return {
+      ok: false,
+      error: "Could not check our opening hours. Please try again.",
+    };
   }
 
   // 2. Load the real data from the database.
@@ -276,6 +285,7 @@ export async function computeQuote(input: QuoteInput): Promise<Quote> {
     deliveryProblem,
     deliveryZone,
     distanceKm,
+    closedReason: status.canOrder ? null : status.message,
   };
 }
 
