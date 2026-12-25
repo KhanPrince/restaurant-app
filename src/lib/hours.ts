@@ -114,3 +114,44 @@ export function describeOpening(
           : WEEKDAY_NAMES[(todayWeekday + next.dayOffset) % 7];
   return `${day} at ${formatTime(next.time)}`;
 }
+// Today's date and minute-of-day in a time zone, e.g. { date: "2026-12-26", minutes: 600 }
+export function zonedToday(
+  now: Date,
+  timeZone: string,
+): { date: string; minutes: number } {
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now); // en-CA writes YYYY-MM-DD
+  return { date, minutes: nowInZone(now, timeZone).minutes };
+}
+
+// Working with plain "YYYY-MM-DD" strings (always in UTC, so no zone surprises)
+export function weekdayOfDate(date: string): number {
+  return new Date(`${date}T00:00:00Z`).getUTCDay();
+}
+
+export function daysBetween(from: string, to: string): number {
+  return Math.round(
+    (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) /
+      86_400_000,
+  );
+}
+
+export function addDays(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+// "2026-12-26" -> "Sat, 26 Dec"
+export function formatDate(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+}

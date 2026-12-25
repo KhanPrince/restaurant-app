@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CalendarDaysIcon,
   ClipboardDocumentListIcon,
   ClockIcon,
   HomeIcon,
@@ -27,6 +28,7 @@ const links = [
   { name: "Toppings", href: "/admin/toppings", icon: PlusCircleIcon },
   { name: "Customers", href: "/admin/customers", icon: UsersIcon },
   { name: "Hours", href: "/admin/hours", icon: ClockIcon },
+  { name: "Reservations", href: "/admin/reservations", icon: CalendarDaysIcon },
 ];
 
 export default function AdminNavLinks() {
