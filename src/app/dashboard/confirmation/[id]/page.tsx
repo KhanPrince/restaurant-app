@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/src/lib/supabase-admin";
 import { getCustomerPhone } from "@/src/lib/customer-session";
+import ReviewForm from "@/src/components/dashboard/ReviewForm";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -44,6 +45,36 @@ export default async function ConfirmationPage({
   if (!order || order.phone !== phone) notFound();
 
   const maskedPhone = `${order.phone.slice(0, 3)}••••••${order.phone.slice(-4)}`;
+
+  // Distinct dishes from this order that still exist on the menu
+  const dishes = [
+    ...new Map(
+      (order.order_items as { menu_item_id: number | null; name: string }[])
+        .filter((i) => i.menu_item_id !== null)
+        .map((i) => [i.menu_item_id as number, i.name]),
+    ),
+  ];
+
+  const reviewsByItem = new Map<
+    number,
+    { rating: number; comment: string | null }
+  >();
+  if (order.status === "completed" && dishes.length > 0) {
+    const { data: existing } = await supabaseAdmin
+      .from("reviews")
+      .select("menu_item_id, rating, comment")
+      .eq("customer_id", order.customer_id)
+      .in(
+        "menu_item_id",
+        dishes.map(([id]) => id),
+      );
+    for (const r of existing ?? []) {
+      reviewsByItem.set(r.menu_item_id, {
+        rating: r.rating,
+        comment: r.comment,
+      });
+    }
+  }
 
   return (
     <main className="  w-full">
@@ -127,6 +158,21 @@ export default async function ConfirmationPage({
             </div>
           </li>
         </ul>
+
+        {order.status === "completed" && dishes.length > 0 && (
+          <section className="mt-6 space-y-3">
+            <h2 className="font-medium">How was your order?</h2>
+            {dishes.map(([id, name]) => (
+              <ReviewForm
+                key={id}
+                orderId={order.id}
+                itemId={id}
+                itemName={name}
+                existing={reviewsByItem.get(id) ?? null}
+              />
+            ))}
+          </section>
+        )}
 
         <Link
           href="/dashboard"

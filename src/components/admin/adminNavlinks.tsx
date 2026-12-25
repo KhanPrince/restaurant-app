@@ -7,6 +7,7 @@ import {
   HomeIcon,
   PencilSquareIcon,
   PlusCircleIcon,
+  StarIcon,
   TruckIcon,
   UsersIcon,
 } from "@heroicons/react/24/outline";
@@ -29,6 +30,7 @@ const links = [
   { name: "Customers", href: "/admin/customers", icon: UsersIcon },
   { name: "Hours", href: "/admin/hours", icon: ClockIcon },
   { name: "Reservations", href: "/admin/reservations", icon: CalendarDaysIcon },
+  { name: "Reviews", href: "/admin/reviews", icon: StarIcon },
 ];
 
 export default function AdminNavLinks() {
