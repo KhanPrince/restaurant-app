@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/src/lib/supabase-server";
-import SideNav from "@/src/components/sidenav";
-import AdminNavLinks from "@/src/components/admin/adminNavlinks";
+import AppNavbar from "@/src/components/AppNavbar";
 
 export default async function AdminLayout({
   children,
@@ -24,11 +23,9 @@ export default async function AdminLayout({
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <SideNav showSignOut={true}>
-        <AdminNavLinks />
-      </SideNav>
+      <AppNavbar section="admin" homeHref="/admin" showSignOut={true} />
 
-      <div className="grow p-3 md:p-6">{children}</div>
+      <main className="grow p-6 md:p-12">{children}</main>
     </div>
   );
 }

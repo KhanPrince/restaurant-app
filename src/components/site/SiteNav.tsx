@@ -1,15 +1,22 @@
 import { getRestaurantStatus } from "@/src/lib/restaurant-status";
-import NavClient from "./NavClient";
+import AppNavbar from "../AppNavbar";
 
 export default async function SiteNav() {
   const status = await getRestaurantStatus();
-
   return (
-    <NavClient
-      canOrder={status?.canOrder ?? false}
-      openNow={status?.openNow ?? false}
-      paused={status?.paused ?? false}
-      message={status?.message ?? null}
+    <AppNavbar
+      section="site"
+      homeHref="/"
+      siteStatus={
+        status
+          ? {
+              canOrder: status.canOrder,
+              openNow: status.openNow,
+              paused: status.paused,
+              message: status.message,
+            }
+          : null
+      }
     />
   );
 }
