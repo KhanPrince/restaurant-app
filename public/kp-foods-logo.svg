@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" width="820" height="420">
+  <defs>
+    <!-- Punches a crisp geometric "F" out of the P lower stem block -->
+    <mask id="p-stem-f-cutout">
+      <rect x="0" y="0" width="820" height="420" fill="white"/>
+      <text
+        x="386"
+        y="386"
+        fill="black"
+        font-family="Arial Black, Impact, Helvetica Neue, sans-serif"
+        font-weight="900"
+        font-size="52"
+        text-anchor="middle">F</text>
+    </mask>
+  </defs>
+
+  <!-- K Letterform (Wider stance, sharper architectural cuts) -->
+  <path fill="#111111" d="
+    M 30 36
+    Q 30 28 38 28
+    L 116 28
+    Q 124 28 124 36
+    L 124 182
+    L 292 33
+    Q 298 28 306 28
+    L 404 28
+    Q 412 28 406 35
+    L 222 198
+    L 398 332
+    Q 404 338 395 338
+    L 296 338
+    Q 288 338 282 333
+    L 162 238
+    L 38 335
+    Q 30 340 30 331
+    Z
+  "/>
+
+  <!-- P Bowl & Interlocking Crossbar (Sleeker horizontal sweep) -->
+  <path fill="#111111" d="
+    M 326 116
+    L 354 92
+    L 502 92
+    C 618 92 664 136 664 194
+    C 664 252 618 296 502 296
+    L 432 296
+    L 432 338
+    L 418 338
+    L 326 266
+    L 326 232
+    L 494 232
+    C 554 232 572 215 572 194
+    C 572 173 554 156 494 156
+    L 326 156
+    Z
+  "/>
+
+  <!-- P Lower Stem Block containing the "F" -->
+  <rect
+    x="340"
+    y="346"
+    width="92"
+    height="48"
+    rx="4"
+    fill="#111111"
+    mask="url(#p-stem-f-cutout)"
+  />
+
+  <!-- "OODS" aligned on the exact same baseline to complete "FOODS" -->
+  <text
+    x="442"
+    y="386"
+    fill="#111111"
+    font-family="Arial Black, Impact, Helvetica Neue, sans-serif"
+    font-weight="900"
+    font-size="52"
+    letter-spacing="6">OODS</text>
+</svg>

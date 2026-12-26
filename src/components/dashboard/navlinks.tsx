@@ -38,9 +38,9 @@ export default function NavLinks() {
             key={link.name}
             href={link.href}
             className={clsx(
-              "flex h-12  grow items-center justify-center gap-2 rounded-md  p-2 text-sm font-medium hover:bg-sky-100 text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3",
+              "flex   grow items-center justify-center gap-2 rounded-md  py-2 px-3 md:py-2 md:px-6 text-sm font-medium   hover:bg-sky-100  hover:text-black md:flex-none md:justify-start ",
               {
-                "bg-sky-100 text-blue-600": pathname === link.href,
+                "bg-sky-100 text-black": pathname === link.href,
               },
             )}
           >

@@ -23,13 +23,12 @@ export default async function AdminLayout({
   if (!adminRow) redirect("/login?error=notadmin");
 
   return (
-    <div className="flex h-screen flex-col md:flex-row md:overflow-hidden">
-      <div className="w-full h-[10vh]  flex-none md:w-64">
-        <SideNav title="Admin Panel" showSignOut={true}>
-          <AdminNavLinks />
-        </SideNav>
-      </div>
-      <div className="grow p-6 md:overflow-y-auto md:p-12">{children}</div>
+    <div className="flex min-h-dvh flex-col">
+      <SideNav showSignOut={true}>
+        <AdminNavLinks />
+      </SideNav>
+
+      <div className="grow p-3 md:p-6">{children}</div>
     </div>
   );
 }
