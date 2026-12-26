@@ -38,7 +38,6 @@ export default async function Page() {
 
   return (
     <main className="w-full h-full">
-      <DeliveryNotice />
       <MenuList
         categories={categoriesRes.data ?? []}
         items={itemsRes.data ?? []}
